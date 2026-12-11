@@ -1,0 +1,1994 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editorial — review</title>
+<style>
+  :root{
+    --paper:#f6f4ef; --ink:#171a1d; --muted:#6b7078; --rule:#dcd7cc;
+    --card:#fffefb; --accent:#a83a28; --accent-soft:#f6e7e2;
+    --ok:#2c6349; --ok-soft:#e6f0ea; --warn:#8a5a12; --warn-soft:#f7ecd8;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  header{position:sticky;top:0;z-index:10;display:flex;gap:14px;align-items:center;
+    padding:10px 20px;background:rgba(246,244,239,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--rule)}
+  .brand{font-family:var(--serif);font-size:19px;letter-spacing:.2px;white-space:nowrap}
+  .brand b{font-weight:600}
+  .brand span{font-family:var(--mono);font-size:10px;color:var(--accent);border:1px solid var(--accent);
+    padding:1px 5px;border-radius:3px;vertical-align:2px;margin-left:6px}
+  .dbfile{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--rule);
+    border-radius:3px;padding:1px 5px;white-space:nowrap}
+  select,button,input,textarea{font:inherit}
+  select{background:transparent;border:1px solid var(--rule);border-radius:6px;padding:5px 8px;max-width:38vw}
+  .iconbtn{border:1px solid var(--rule);background:#fff;border-radius:6px;width:31px;height:31px;
+    cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center}
+  .iconbtn:hover{border-color:#aaa}
+  .grow{flex:1}
+  .stats{display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums}
+  .stat{text-align:center;line-height:1.1}
+  .stat b{display:block;font-size:15px}
+  .stat small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+  .bar{width:110px;height:5px;background:var(--rule);border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;min-height:calc(100vh - 56px)}
+  #list{padding:22px 26px 120px;max-width:900px;width:100%;margin:0 auto}
+  aside{border-left:1px solid var(--rule);padding:22px 20px;background:#fbf9f5;position:sticky;top:56px;
+    height:calc(100vh - 56px);overflow:auto}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin-bottom:12px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);transition:box-shadow .15s,border-color .15s;cursor:pointer}
+  .card:focus{outline:none;border-color:#b9b2a3;box-shadow:0 0 0 3px rgba(168,58,40,.08)}
+  .card.active{border-left:3px solid var(--accent)}
+  .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:8px}
+  .badge{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;
+    padding:2px 6px;border-radius:3px;background:#efece5;color:#4d5157}
+  .badge.line{background:#e8eef6;color:#2f4f76}
+  .badge.copy{background:#eee9f7;color:#54407a}
+  .badge.continuity{background:var(--warn-soft);color:var(--warn)}
+  .pill{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--rule)}
+  .pill.accepted{background:var(--ok-soft);color:var(--ok);border-color:#bcd6c8}
+  .pill.rejected{background:#f2f0ee;color:#8a8f96;text-decoration:line-through}
+  .text{font-family:var(--serif);font-size:17px;line-height:1.62;margin:0 0 10px}
+  .text del{color:#9a2f22;background:var(--accent-soft);text-decoration-thickness:1px}
+  .text ins{color:#1d5a3f;background:var(--ok-soft);text-decoration:none;border-bottom:1px solid #9dc4b1}
+  .why{font-size:12.5px;color:#4f545b;border-left:2px solid var(--rule);padding-left:9px;margin:6px 0 10px}
+  .why b{font-weight:600;color:#33383e}
+  .actions{display:flex;gap:8px;align-items:center}
+  .actions button{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:5px 11px;
+    font-size:12px;cursor:pointer}
+  .actions button:hover{border-color:#aaa}
+  .actions .accept{border-color:#b7d2c3;color:var(--ok)}
+  .actions .accept:hover{background:var(--ok-soft)}
+  .actions .reject:hover{background:#f6ece9;border-color:#d8b3a9;color:var(--accent)}
+  .kbd{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--rule);
+    border-bottom-width:2px;border-radius:4px;padding:0 4px;margin-left:2px}
+  .tabs{display:flex;gap:4px;margin-bottom:14px}
+  .tabs button{border:1px solid transparent;background:transparent;padding:4px 10px;border-radius:99px;
+    font-size:12px;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--ink);color:var(--paper)}
+  h3{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 0 8px;
+    font-weight:600}
+  aside h3:first-child{margin-top:0}
+  aside .row{display:flex;gap:6px;margin-bottom:8px}
+  aside select{width:100%;font-size:12px;max-width:none}
+  aside input[type=file]{width:100%;font-size:12px}
+  aside .btn{width:100%;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+    border-radius:6px;padding:7px;font-size:12.5px;cursor:pointer}
+  aside .btn.ghost{background:transparent;color:var(--ink)}
+  aside .btn:disabled{opacity:.4;cursor:default}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.45;margin:6px 0}
+  .warn{background:var(--warn-soft);color:var(--warn);border:1px solid #e4cfa6;border-radius:6px;
+    padding:7px 9px;font-size:11.5px;margin-bottom:10px}
+  .provider{font-size:11.5px;margin:4px 0 8px;line-height:1.4;cursor:pointer}
+  .provider.ok{color:var(--ok)}
+  .provider.warn{color:var(--warn)}
+  a.dl{display:block;margin:6px 0;font-size:12.5px;color:var(--accent);text-decoration:none;
+    border-bottom:1px dotted #d8b3a9;padding-bottom:3px}
+  a.dl:hover{border-bottom-style:solid}
+  .errorbar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;
+    width:min(860px,92vw);display:flex;gap:10px;align-items:flex-start;
+    background:#fffdfb;border:1px solid #e0c3b9;border-left:3px solid var(--accent);
+    border-radius:8px;padding:10px 12px;box-shadow:0 14px 40px rgba(20,22,25,.16);
+    max-height:40vh;overflow:auto}
+  .errorbar[hidden]{display:none}
+  .errorbar .errorbody{flex:1;min-width:0}
+  .errorbar b{display:block;font-size:12px;color:var(--accent);margin-bottom:2px}
+  .errorbar span{font-family:var(--mono);font-size:11.5px;line-height:1.5;white-space:pre-wrap;
+    overflow-wrap:anywhere;color:#3c4147}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;
+    max-width:70vw;z-index:50}
+  #toast.on{opacity:1}
+  .empty{font-family:var(--serif);font-size:18px;color:var(--muted);padding:60px 0;text-align:center}
+  dialog{border:0;border-radius:12px;padding:0;width:min(760px,92vw);max-height:86vh;
+    background:var(--paper);color:var(--ink);box-shadow:0 24px 80px rgba(20,22,25,.28)}
+  dialog::backdrop{background:rgba(20,22,25,.35);backdrop-filter:blur(2px)}
+  dialog header{position:static;padding:12px 20px;border-bottom:1px solid var(--rule);
+    background:transparent;backdrop-filter:none;display:flex;align-items:center;gap:10px}
+  dialog header h2{font-family:var(--serif);font-size:18px;margin:0;font-weight:600}
+  .dialog-body{padding:4px 20px 20px;max-height:calc(86vh - 56px);overflow:auto}
+  dialog section{border-top:1px solid var(--rule);padding-top:4px;margin-top:14px}
+  dialog section:first-child{border-top:0}
+  dialog h3{margin-top:14px}
+  dialog label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--muted);margin:12px 0 4px}
+  dialog input,dialog textarea{width:100%;padding:7px 9px;border:1px solid var(--rule);border-radius:6px;
+    background:#fff;color:var(--ink)}
+  dialog textarea{font-family:var(--serif);font-size:14px;line-height:1.55;resize:vertical}
+  dialog .btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;
+    padding:7px 14px;font-size:12.5px;cursor:pointer}
+  dialog .btn.ghost{background:transparent;color:var(--ink)}
+  dialog .btn.danger{color:var(--accent);border-color:#d8b3a9;background:transparent}
+  dialog .btn:disabled{opacity:.45;cursor:default}
+  dialog .btnrow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .saved{color:var(--ok);font-size:11.5px;min-height:1em;margin:6px 0 0}
+  .mono{font-family:var(--mono);font-size:11px;line-height:1.6;white-space:pre-wrap;
+    overflow-wrap:anywhere;color:#3c4147}
+  .entity{border-top:1px solid var(--rule);padding:10px 0}
+  .entity h4{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+  .kind{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 4px}
+  .claim{font-size:12.5px;color:#4f545b;margin:3px 0 0 0}
+  .claim.superseded{color:#a0a4aa;text-decoration:line-through}
+  .dispute{border:1px solid #e4cfa6;background:var(--warn-soft);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .dispute .head{font-weight:600;font-size:12px;margin-bottom:6px;color:var(--warn)}
+  .value{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;
+    border:1px solid var(--rule);border-radius:6px;padding:6px 8px;margin:5px 0}
+  .value .v{font-size:12.5px;font-weight:600}
+  .value .mini{font-size:11px;color:var(--muted);margin-top:2px}
+  .value button{border:1px solid var(--rule);background:#fff;border-radius:5px;padding:3px 8px;
+    font-size:11px;cursor:pointer;margin-left:4px;white-space:nowrap}
+  .value button:hover{border-color:#aaa}
+  .value .keep{border-color:#b7d2c3;color:var(--ok)}
+  .letter{font-family:var(--serif);font-size:15px;line-height:1.65;white-space:pre-wrap;
+    overflow-wrap:anywhere;margin:6px 0 4px}
+  .dq{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
+  .dqhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .sev{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.05em;
+    padding:1px 5px;border-radius:3px;background:#eef1f4;color:#5b6470}
+  .sev.high{background:var(--accent-soft);color:var(--accent)}
+  .sev.medium{background:var(--warn-soft);color:var(--warn)}
+  .dq .issue{margin:0 0 4px;font-size:13px;font-weight:600}
+  .dq .sugg{margin:0 0 4px;font-size:12.5px;color:#4f545b}
+  .dq .ev{margin:0;font-size:11.5px;color:var(--muted);font-style:italic}
+  .dq .row2{display:flex;gap:6px;margin-top:8px}
+  .dq .row2 button{border:1px solid var(--rule);background:#fff;border-radius:5px;padding:3px 9px;
+    font-size:11px;cursor:pointer}
+  .dq .row2 .accept{border-color:#b7d2c3;color:var(--ok)}
+  .chap{border-top:1px solid var(--rule);padding:9px 0}
+  .chap .chead{font-family:var(--serif);font-size:14px;font-weight:600}
+  .chap .cb{margin:3px 0 0;font-size:12.5px;color:#4f545b}
+  .contflag{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border:1px solid #e0c3b9;
+    border-radius:6px;padding:5px 7px;margin-top:6px;line-height:1.45}
+  .checknote{font-size:11.5px;color:var(--ok);margin-top:6px}
+  .userrow{display:flex;gap:8px;justify-content:space-between;align-items:center;
+    padding:6px 0;border-top:1px solid var(--rule);font-size:12.5px}
+  .userrow button{border:1px solid var(--rule);background:#fff;border-radius:5px;
+    padding:3px 8px;font-size:11px;cursor:pointer}
+  .userrow button:hover{border-color:var(--accent);color:var(--accent)}
+  .useradd{display:flex;gap:6px;margin-top:8px}
+  .useradd input{flex:1;min-width:0}
+  .useradd select{max-width:120px}
+  .tok{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--rule);
+    border-radius:5px;padding:6px 8px;word-break:break-all;margin-top:6px}
+  .rev{border-top:1px solid var(--rule);padding:10px 0}
+  .revhead{font-family:var(--serif);font-size:15px;font-weight:600;display:flex;gap:8px;
+    align-items:baseline;flex-wrap:wrap}
+  .revmeta{font-size:11.5px;color:var(--muted);margin:3px 0}
+  .samp{font-family:var(--mono);font-size:11px;margin:4px 0;padding:5px 7px;border-radius:5px;
+    background:#fbf9f5;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+  .samp.del{color:#9a2f22;background:var(--accent-soft)}
+  .samp.ins{color:#1d5a3f;background:var(--ok-soft)}
+  .fit{border-top:1px solid var(--rule);padding:10px 0}
+  .fit h4{margin:0;font-family:var(--serif);font-size:15px;font-weight:600}
+  .scores{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:5px 0}
+  .scores b{font-family:var(--mono);color:var(--ink);font-weight:600;font-size:12px}
+  .fit .sum{margin:4px 0;font-size:12.5px;color:#4f545b}
+  .fact{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
+  .fact .stmt{margin:0 0 3px;font-size:13px;font-weight:600}
+  .fact .quote{margin:0 0 5px;font-size:12px;color:#4f545b;font-style:italic}
+  .fact .srcline{font-size:11.5px;color:var(--ok);margin:3px 0}
+  .fact .src{display:flex;gap:6px;margin-top:7px}
+  .fact .src input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--rule);
+    border-radius:5px;font-size:12px}
+  .fact .src button{border:1px solid var(--rule);background:#fff;border-radius:5px;
+    padding:4px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
+  .fact .src .support{border-color:#b7d2c3;color:var(--ok)}
+  .aidisc{background:#f4f1ea;border:1px solid var(--rule);border-radius:6px;padding:8px 10px;
+    font-size:11.5px;color:#555b63;line-height:1.5;margin:6px 0 10px}
+  .signal{border-top:1px solid var(--rule);padding:9px 0}
+  .sighead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+  .sigscore{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink)}
+  .failed{color:var(--accent);font-size:11.5px;min-height:1em;margin:6px 0 0}
+  @media (max-width: 860px){ main{grid-template-columns:1fr} aside{position:static;height:auto;border-left:0;
+    border-top:1px solid var(--rule)} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Editorial</b><span>M3</span></div>
+  <select id="bookSelect" aria-label="book"></select>
+  <span class="dbfile" id="dbFile" title="database in use">…</span>
+  <button class="iconbtn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+  <div class="grow"></div>
+  <div class="stats">
+    <div class="stat"><b id="cProposed">0</b><small>to review</small></div>
+    <div class="stat"><b id="cAccepted">0</b><small>accepted</small></div>
+    <div class="stat"><b id="cRejected">0</b><small>rejected</small></div>
+    <div class="bar"><i id="progress"></i></div>
+  </div>
+</header>
+
+<main>
+  <section id="list"></section>
+  <aside>
+    <div id="warnings"></div>
+
+    <h3>Run</h3>
+    <div class="row"><select id="runSelect" aria-label="run"></select></div>
+    <div class="row"><select id="chapterSelect" aria-label="chapter"><option value="">Whole book</option></select></div>
+    <div class="row">
+      <select id="modeSelect" aria-label="mode">
+        <option value="stub">Stub editor (no model)</option>
+        <option value="live">Live model</option>
+      </select>
+    </div>
+    <p class="provider" id="providerLine" title="Open settings">…</p>
+    <button class="btn" id="runBtn">Run line edit</button>
+    <button class="btn ghost" id="copyBtn" style="margin-top:8px">Copy edit (mechanics)</button>
+    <p class="note" id="runNote"></p>
+
+    <h3>Story bible</h3>
+    <p class="note" id="bibleStats">not built yet</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="bibleBtn">Build</button>
+      <button class="btn ghost" id="openBibleBtn" disabled>Open</button>
+    </div>
+
+    <h3>Developmental read</h3>
+    <p class="note" id="devStats">not read yet</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="devBtn">Read</button>
+      <button class="btn ghost" id="openDevBtn" disabled>Open</button>
+    </div>
+
+    <h3>Continuity</h3>
+    <p class="note" id="contStats">not checked</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="contBtn">Check</button>
+      <button class="btn ghost" id="openContBtn" disabled>Open</button>
+    </div>
+
+    <h3>Reader fit</h3>
+    <p class="note" id="readerStats">not measured</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="readerBtn">Measure</button>
+      <button class="btn ghost" id="openReaderBtn" disabled>Open</button>
+    </div>
+
+    <h3>Fact claims</h3>
+    <p class="note" id="factsStats">no ledger</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="factsBtn">Extract</button>
+      <button class="btn ghost" id="openFactsBtn" disabled>Open</button>
+    </div>
+
+    <h3>AI signals</h3>
+    <p class="note" id="aiStats">not analysed</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="aiBtn">Analyse</button>
+      <button class="btn ghost" id="openAiBtn" disabled>Open</button>
+    </div>
+
+    <h3>Revisions</h3>
+    <p class="note" id="revStats">v1</p>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="btn ghost" id="revBtn">History</button>
+      <button class="btn ghost" id="revUploadBtn">Upload revision</button>
+    </div>
+    <input type="file" id="revFile" accept=".docx" style="display:none">
+
+    <h3>Reports</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn ghost" id="reportDocx">DOCX</button>
+      <button class="btn ghost" id="reportMd">Markdown</button>
+      <button class="btn ghost" id="reportCsv">Facts CSV</button>
+    </div>
+    <div id="reportOut"></div>
+
+    <h3>Gate</h3>
+    <button class="btn ghost" id="acceptAllBtn">Accept all remaining</button>
+    <button class="btn" id="exportBtn" style="margin-top:8px">Export tracked DOCX</button>
+    <div id="exportOut"></div>
+
+    <h3>Exports</h3>
+    <div id="exportsOut"><p class="note">none yet</p></div>
+
+    <h3>Add manuscript</h3>
+    <input type="file" id="fileInput" accept=".docx">
+    <button class="btn ghost" id="uploadBtn" style="margin-top:8px">Ingest DOCX</button>
+
+    <h3>Keys</h3>
+    <p class="note">
+      <span class="kbd">j</span> next · <span class="kbd">k</span> previous ·
+      <span class="kbd">a</span> accept · <span class="kbd">r</span> reject ·
+      <span class="kbd">f</span> filter
+    </p>
+    <p class="note" style="margin-top:14px">
+      Nothing is written into the manuscript here. Decisions produce a new
+      <code>tracked-changes</code> DOCX; the source file is never modified.
+    </p>
+  </aside>
+</main>
+
+<dialog id="settingsDialog">
+  <header>
+    <h2>Settings</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeSettings" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <section>
+      <h3>Model provider</h3>
+      <p class="note">Any OpenAI-compatible endpoint. Saved values override environment variables.</p>
+      <label for="setBaseUrl">Base URL</label>
+      <input id="setBaseUrl" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false">
+      <label for="setModel">Model</label>
+      <input id="setModel" placeholder="exact model name for this endpoint" autocomplete="off" spellcheck="false">
+      <label for="setMaxTokens">Max output tokens</label>
+      <input id="setMaxTokens" type="number" min="256" max="64000" step="256" value="8000">
+      <p class="note">Reasoning models spend this on hidden reasoning <em>and</em> the answer.
+        If a run fails with "ran out of output tokens", raise this.</p>
+      <label for="setApiKey">API key</label>
+      <input id="setApiKey" type="password" placeholder="leave blank to keep the current key" autocomplete="new-password">
+      <p class="note" id="setKeyHint"></p>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="testBtn">Test connection</button>
+        <span class="note" id="testOut"></span>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="btn" id="saveProvider">Save provider</button>
+        <button type="button" class="btn danger" id="clearKey">Remove key</button>
+      </div>
+      <p class="saved" id="providerSaved"></p>
+    </section>
+
+    <section>
+      <h3>Book setup</h3>
+      <p class="note">These are injected into every prompt for the selected book.</p>
+      <label for="bookTitle">Title</label>
+      <input id="bookTitle" autocomplete="off">
+      <label for="bookAuthor">Author</label>
+      <input id="bookAuthor" autocomplete="off">
+      <label for="bookAudience">Target reader</label>
+      <input id="bookAudience" placeholder="e.g. literary fiction readers, general trade" autocomplete="off">
+      <label for="bookStyle">House / imprint style sheet</label>
+      <textarea id="bookStyle" rows="5" placeholder="British spelling, serial comma, single quotes for dialogue…"></textarea>
+      <label for="bookVoice">Voice samples</label>
+      <textarea id="bookVoice" rows="5" placeholder="Paste 3–5 paragraphs of the author's own prose. Separate samples with a blank line."></textarea>
+      <div class="btnrow">
+        <button type="button" class="btn" id="saveBook">Save book setup</button>
+        <span class="note" id="bookHint"></span>
+      </div>
+      <p class="saved" id="bookSaved"></p>
+    </section>
+
+    <section>
+      <h3>Unexpected requests</h3>
+      <p class="note">If another local tool is pointed at this app's port expecting a model
+        server, its requests land here — with the caller's user agent.</p>
+      <div id="unmatchedOut" class="mono">none</div>
+      <div class="btnrow"><button type="button" class="btn ghost" id="refreshUnmatched">Refresh</button></div>
+    </section>
+
+    <section id="usersSection" hidden>
+      <h3>Users</h3>
+      <p class="note">Admin only. Tokens are shown once; store them in a password manager.</p>
+      <div id="userList"></div>
+      <div class="useradd">
+        <input id="newUserEmail" placeholder="person@example.com" autocomplete="off">
+        <select id="newUserRole">
+          <option value="editor">editor</option>
+          <option value="viewer">viewer</option>
+          <option value="admin">admin</option>
+        </select>
+        <button type="button" class="btn" id="addUserBtn">Add</button>
+      </div>
+      <div id="userTokenOut"></div>
+    </section>
+
+    <section>
+      <h3>Session</h3>
+      <p class="note">If this server requires auth, the API token is stored in this browser only.</p>
+      <div class="btnrow"><button type="button" class="btn ghost" id="forgetToken">Forget API token</button></div>
+    </section>
+
+    <section>
+      <h3>Where keys live</h3>
+      <p class="note" id="settingsPath"></p>
+      <p class="note">Stored with owner-only permissions, never returned to this page.
+        Use environment variables instead on a shared or production machine.</p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="bibleDialog">
+  <header>
+    <h2>Story bible</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeBible" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="note" id="bibleMeta"></p>
+    <section>
+      <h3>Contradictions</h3>
+      <p class="note">Two claims about the same attribute. Pick the one the book should keep;
+        the other is superseded, never overwritten.</p>
+      <div id="disputesOut"></div>
+    </section>
+    <section>
+      <h3>Entities</h3>
+      <div id="entitiesOut"></div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="devDialog">
+  <header>
+    <h2>Developmental read</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeDev" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="note" id="devMeta"></p>
+    <section>
+      <h3>Editorial letter</h3>
+      <div id="letterOut" class="letter"></div>
+    </section>
+    <section>
+      <h3>Structural queries <span class="note" id="queryCount"></span></h3>
+      <p class="note">Gate A: accept the structural notes worth acting on. Nothing here edits prose.</p>
+      <div id="queriesOut"></div>
+    </section>
+    <section>
+      <h3>Chapter cards</h3>
+      <div id="cardsOut"></div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="contDialog">
+  <header>
+    <h2>Continuity</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeCont" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="note" id="contMeta"></p>
+    <p class="note">Flags compare the prose against canonical bible claims. Acknowledge a real
+      inconsistency; dismiss a false positive. Neither edits the manuscript.</p>
+    <div id="flagsOut"></div>
+  </div>
+</dialog>
+
+<dialog id="revDialog">
+  <header>
+    <h2>Revisions</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeRev" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="note">Each ingest is a revision. Paragraphs are matched by content, so unchanged
+      text keeps its anchors and pending edits survive a revision where they can.</p>
+    <div id="revsOut"></div>
+  </div>
+</dialog>
+
+<dialog id="readerDialog">
+  <header>
+    <h2>Reader fit</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeReader" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="note" id="readerMeta"></p>
+    <div id="fitsOut"></div>
+  </div>
+</dialog>
+
+<dialog id="factsDialog">
+  <header>
+    <h2>Fact claims</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeFacts" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="note" id="factsMeta"></p>
+    <p class="note">Every checkable assertion needs a source. The tool surfaces claims; it does not
+      verify them for you.</p>
+    <div class="tabs">
+      <button id="factTabUnsupported" class="on">To source</button>
+      <button id="factTabAll">All</button>
+    </div>
+    <div id="factClaimsOut"></div>
+  </div>
+</dialog>
+
+<dialog id="aiDialog">
+  <header>
+    <h2>AI-writing signals</h2>
+    <div class="grow"></div>
+    <button class="iconbtn" id="closeAi" title="Close" aria-label="Close">×</button>
+  </header>
+  <div class="dialog-body">
+    <p class="aidisc" id="aiDisclaimer"></p>
+    <p class="note" id="aiMeta"></p>
+    <div id="aiSignalsOut"></div>
+  </div>
+</dialog>
+
+<div id="errorBar" hidden>
+  <div class="errorbody"><b id="errorTitle">Error</b><span id="errorText"></span></div>
+  <button class="iconbtn" id="errorClose" title="Dismiss" aria-label="Dismiss">×</button>
+</div>
+<div id="toast"></div>
+
+<script>
+const state = { books: [], book: null, run: null, items: [], idx: 0, filter: "proposed", settings: null, pollTimer: null, bible: null, dev: null, cont: null, reader: null, facts: null, ai: null, factsFilter: "unsupported", revisions: [] };
+const $ = (s) => document.querySelector(s);
+
+function authToken() { return localStorage.getItem("editorial_token") || ""; }
+
+async function api(url, opts = {}) {
+  const headers = new Headers(opts.headers || {});
+  const token = authToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  let res = await fetch(url, { ...opts, headers });
+  if (res.status === 401) {
+    const entered = window.prompt(
+      "This server requires an API token.\n\nCreate one with `ed users add --email you@example.com` and paste it here."
+    );
+    if (entered && entered.trim()) {
+      localStorage.setItem("editorial_token", entered.trim());
+      headers.set("Authorization", `Bearer ${entered.trim()}`);
+      res = await fetch(url, { ...opts, headers });
+    }
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("on"), 3400);
+}
+function showError(text, title = "Error") {
+  $("#errorTitle").textContent = title;
+  $("#errorText").textContent = text;
+  $("#errorBar").hidden = false;
+}
+function hideError() { $("#errorBar").hidden = true; }
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+/* ---------- boot / books ---------- */
+
+async function boot() {
+  await loadMe();
+  await loadSettings();
+  const { books, db } = await api("/api/books");
+  state.books = books;
+  if (db) {
+    $("#dbFile").textContent = db.name;
+    $("#dbFile").title = `database: ${db.path}`;
+  }
+  const sel = $("#bookSelect");
+  sel.innerHTML = "";
+  if (!books.length) {
+    sel.appendChild(new Option("no manuscripts yet", ""));
+    renderEmpty("Ingest a DOCX to begin.");
+    return;
+  }
+  for (const b of books) {
+    sel.appendChild(new Option(`${b.title} — ${b.word_count.toLocaleString()} words · v${b.revision}`, b.id));
+  }
+  const wanted = new URLSearchParams(location.search).get("book");
+  const initial = books.find((b) => b.id === wanted) || books[0];
+  sel.value = initial.id;
+  await loadBook(initial.id);
+}
+
+async function loadBook(bookId) {
+  hideError();
+  stopPolling();
+  setRunBusy(false);
+  const data = await api(`/api/books/${bookId}`);
+  state.book = data.book;
+  history.replaceState(null, "", `?book=${bookId}`);
+
+  const chSel = $("#chapterSelect");
+  chSel.innerHTML = '<option value="">Whole book</option>';
+  for (const c of data.chapters) chSel.appendChild(new Option(`${c.seq}. ${c.title}`, c.seq));
+
+  const warn = $("#warnings");
+  warn.innerHTML = "";
+  for (const w of data.book.warnings || []) warn.appendChild(el("div", "warn", w));
+
+  const runs = data.runs || [];
+  fillRuns(runs);
+  if (runs.length) await loadRun(runs[0].id);
+  else {
+    state.run = null;
+    state.items = [];
+    renderEmpty("No runs yet. Run the line-edit pass.");
+    updateCounts({ proposed: 0, accepted: 0, rejected: 0 });
+  }
+  await loadExports();
+  await loadBible();
+  await loadDev();
+  await loadCont();
+  await loadReader();
+  await loadFacts();
+  await loadAi();
+  await loadRevisions();
+}
+
+function fillRuns(runs) {
+  const sel = $("#runSelect");
+  sel.innerHTML = "";
+  if (!runs.length) {
+    sel.appendChild(new Option("no runs yet", ""));
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  for (const r of runs) {
+    const when = (r.created_at || "").replace("T", " ").slice(0, 16);
+    const flag = r.status === "failed" ? "✕ " : "";
+    sel.appendChild(new Option(`${flag}${when} · ${r.mode} · ${r.edit_count} edits`, r.id));
+  }
+}
+
+async function loadRun(runId) {
+  const data = await api(`/api/runs/${runId}`);
+  state.run = data.run;
+  state.items = data.items;
+  state.idx = 0;
+  $("#runSelect").value = runId;
+  $("#runNote").textContent = runNoteText(data.run);
+  if (data.run.error) showError(data.run.error, `Run ${data.run.id} failed`);
+  else hideError();
+  updateCounts(data.counts);
+  render();
+
+  if (data.run.status === "queued" || data.run.status === "running") {
+    setRunBusy(true);
+    schedulePoll(runId);
+  } else {
+    setRunBusy(false);
+  }
+}
+
+function schedulePoll(runId) {
+  stopPolling();
+  state.pollTimer = setTimeout(() => pollRun(runId), 1200);
+}
+
+async function pollRun(runId) {
+  state.pollTimer = null;
+  try {
+    // Lightweight poll while working: do not re-read every paragraph each tick.
+    const { run } = await api(`/api/runs/${runId}/status`);
+    state.run = run;
+    $("#runNote").textContent = runNoteText(run);
+
+    if (run.status === "queued" || run.status === "running") {
+      schedulePoll(runId);
+      return;
+    }
+
+    const data = await api(`/api/runs/${runId}`);
+    state.run = data.run;
+    state.items = data.items;
+    const visible = visibleItems().length;
+    if (visible) state.idx = Math.min(state.idx, visible - 1);
+    updateCounts(data.counts);
+    setRunBusy(false);
+    if (data.run.error) showError(data.run.error, `Run ${data.run.id} failed`);
+    else hideError();
+    render();
+    if (data.run.stage === "bible") await loadBible();
+    else if (data.run.stage === "develop") {
+      await loadDev();
+      const q = state.dev?.counts?.queries ?? 0;
+      if (!data.run.error) toast(`developmental read ready · ${q} quer${q === 1 ? "y" : "ies"}`);
+    } else if (data.run.stage === "continuity") {
+      await loadCont();
+      const n = state.cont?.counts?.open ?? 0;
+      if (!data.run.error) toast(`continuity ready · ${n} open flag(s)`);
+    } else if (data.run.stage === "reader") {
+      await loadReader();
+      const avg = state.reader?.averages?.engagement ?? 0;
+      if (!data.run.error) toast(`reader fit ready · engagement ${avg}/5`);
+    } else if (data.run.stage === "facts") {
+      await loadFacts();
+      const n = state.facts?.counts?.unsupported ?? 0;
+      if (!data.run.error) toast(`claims ready · ${n} unsupported`);
+    } else if (data.run.stage === "ai") {
+      await loadAi();
+      const n = state.ai?.counts?.flagged ?? 0;
+      if (!data.run.error) toast(`AI signals ready · ${n} paragraph(s) flagged`);
+    } else await loadExports();
+  } catch (e) {
+    setRunBusy(false);
+    showError(e.message, "Lost contact with run");
+  }
+}
+
+function stopPolling() {
+  if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+}
+
+function staleNote(run) {
+  if (!run || !run.revision || !state.book) return "";
+  return run.revision !== state.book.revision
+    ? ` · built on v${run.revision} — rebuild for v${state.book.revision}`
+    : "";
+}
+
+function setRunBusy(busy) {
+  $("#runBtn").disabled = busy;
+  $("#runBtn").textContent = busy ? "Run in progress…" : "Run line edit";
+  $("#modeSelect").disabled = busy;
+  $("#chapterSelect").disabled = busy;
+  $("#acceptAllBtn").disabled = busy;
+  $("#exportBtn").disabled = busy;
+  $("#bibleBtn").disabled = busy;
+  $("#devBtn").disabled = busy;
+  $("#contBtn").disabled = busy;
+  $("#readerBtn").disabled = busy;
+  $("#factsBtn").disabled = busy;
+  $("#aiBtn").disabled = busy;
+  $("#copyBtn").disabled = busy;
+}
+
+function runNoteText(r) {
+  if (r.status === "queued") return "queued — starting…";
+  if (r.status === "running") {
+    const total = r.progress_total || 0;
+    const done = total ? Math.min(r.progress_done, total) : r.progress_done;
+    const pct = total ? ` (${Math.round((done / total) * 100)}%)` : "";
+    const unit = ["bible", "continuity", "reader", "facts", "ai", "copy"].includes(r.stage) ? "chapters"
+      : r.stage === "develop" ? "steps" : "batches";
+    const items = r.stage === "bible" ? "claim(s)"
+      : r.stage === "continuity" ? "flag(s)"
+      : r.stage === "reader" ? "chapter(s)"
+      : r.stage === "facts" ? "claim(s)"
+      : r.stage === "ai" ? "signal(s)"
+      : r.stage === "develop" ? "card(s)" : "edit(s)";
+    return `${r.mode} · ${r.model} · ${done}/${total || "?"} ${unit}${pct} · ${r.edit_count} ${items} so far`;
+  }
+  return r.notes || `${r.mode} · ${r.model} · ${r.created_at}`;
+}
+
+function updateCounts(c) {
+  $("#cProposed").textContent = c.proposed || 0;
+  $("#cAccepted").textContent = c.accepted || 0;
+  $("#cRejected").textContent = c.rejected || 0;
+  const total = (c.proposed || 0) + (c.accepted || 0) + (c.rejected || 0);
+  const done = total ? ((c.accepted || 0) + (c.rejected || 0)) / total : 0;
+  $("#progress").style.width = `${Math.round(done * 100)}%`;
+}
+
+/* ---------- review list ---------- */
+
+async function loadMe() {
+  try {
+    const data = await api("/api/auth/me");
+    state.me = data.user;
+  } catch (e) { state.me = null; }
+  const isAdmin = state.me && state.me.role === "admin";
+  const section = $("#usersSection");
+  if (section) section.hidden = !isAdmin;
+  if (isAdmin) await loadUsers();
+}
+
+async function loadUsers() {
+  try {
+    const { users } = await api("/api/users");
+    state.users = users;
+    renderUsers();
+  } catch (e) { /* not an admin or auth unavailable */ }
+}
+
+function renderUsers() {
+  const out = $("#userList");
+  out.innerHTML = "";
+  if (!state.users.length) {
+    out.appendChild(el("p", "note", "No users yet."));
+    return;
+  }
+  for (const user of state.users) {
+    const row = el("div", "userrow");
+    row.appendChild(el("span", "", `${user.email} · ${user.role}`));
+    const remove = el("button", "", "Remove");
+    remove.onclick = () => removeUser(user.email);
+    row.appendChild(remove);
+    out.appendChild(row);
+  }
+}
+
+async function addUser() {
+  const email = $("#newUserEmail").value.trim();
+  const role = $("#newUserRole").value;
+  if (!email) { toast("email is required"); return; }
+  try {
+    const res = await api("/api/users", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, role }),
+    });
+    const out = $("#userTokenOut");
+    out.innerHTML = "";
+    out.appendChild(el("p", "note", "Token (shown once — copy it now):"));
+    out.appendChild(el("div", "tok", res.token));
+    const copy = el("button", "", "Copy token");
+    copy.onclick = () => navigator.clipboard && navigator.clipboard.writeText(res.token);
+    out.appendChild(copy);
+    $("#newUserEmail").value = "";
+    await loadUsers();
+  } catch (e) { showError(e.message, "Could not add user"); }
+}
+
+async function removeUser(email) {
+  if (!confirm(`Remove ${email}? Their token will stop working.`)) return;
+  try {
+    await api(`/api/users/${encodeURIComponent(email)}`, { method: "DELETE" });
+    await loadUsers();
+  } catch (e) { showError(e.message, "Could not remove user"); }
+}
+
+async function loadBible() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/bible`);
+    state.bible = data;
+    const c = data.counts;
+    $("#bibleStats").textContent = data.generation
+      ? `${c.entities} entities · ${c.claims} claims · ${c.contradictions} contradiction(s)` +
+        staleNote(data.run)
+      : "not built yet";
+    $("#openBibleBtn").disabled = !data.generation;
+    if ($("#bibleDialog").open) renderBible();
+  } catch (e) { /* a book with no bible is not an error */ }
+}
+
+async function buildBible() {
+  if (!state.book) return;
+  const live = $("#modeSelect").value === "live";
+  if (live && !(state.settings && state.settings.ready)) {
+    toast("Configure the model provider first.");
+    openSettings();
+    return;
+  }
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/bible`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live }),
+    });
+    await loadBook(state.book.id);
+    toast(`bible build ${run.id} started`);
+  } catch (e) { showError(e.message, "Bible build failed"); }
+}
+
+async function openBible() {
+  await loadBible();
+  renderBible();
+  const dialog = $("#bibleDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function resolveClaim(claimId, action) {
+  try {
+    await api(`/api/claims/${claimId}/resolve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    await loadBible();
+  } catch (e) { showError(e.message, "Could not resolve claim"); }
+}
+
+function renderBible() {
+  const d = state.bible;
+  if (!d) return;
+  $("#bibleMeta").textContent = d.generation
+    ? `${d.counts.entities} entities · ${d.counts.claims} claims · ${d.counts.contradictions} contradiction(s)` +
+      (d.run ? ` · built by ${d.run.model || "?"} at ${(d.run.created_at || "").replace("T", " ").slice(0, 16)}` : "")
+    : "not built yet";
+
+  const disputes = $("#disputesOut");
+  disputes.innerHTML = "";
+  if (!d.disputes.length) {
+    disputes.appendChild(el("p", "note", "No contradictions."));
+  }
+  for (const group of d.disputes) {
+    const box = el("div", "dispute");
+    box.appendChild(el("div", "head", `${group.entity} · ${group.predicate.replace(/_/g, " ")}`));
+    for (const c of group.claims) {
+      const row = el("div", "value");
+      const left = el("div");
+      left.appendChild(el("div", "v", c.value));
+      left.appendChild(el("div", "mini", `“${c.quote}” · ch.${c.chapter_seq} · ${c.status}`));
+      row.appendChild(left);
+      const actions = el("div");
+      const keep = el("button", "keep", "Keep");
+      keep.onclick = () => resolveClaim(c.id, "canonical");
+      const discard = el("button", "", "Discard");
+      discard.onclick = () => resolveClaim(c.id, "discard");
+      actions.appendChild(keep);
+      actions.appendChild(discard);
+      row.appendChild(actions);
+      box.appendChild(row);
+    }
+    disputes.appendChild(box);
+  }
+
+  const ents = $("#entitiesOut");
+  ents.innerHTML = "";
+  if (!d.entities.length) {
+    ents.appendChild(el("p", "note", "No entities."));
+    return;
+  }
+  const byEntity = new Map();
+  for (const c of d.claims) {
+    if (!byEntity.has(c.entity_id)) byEntity.set(c.entity_id, []);
+    byEntity.get(c.entity_id).push(c);
+  }
+  for (const e of d.entities) {
+    const box = el("div", "entity");
+    const h = el("h4");
+    h.appendChild(document.createTextNode(e.name));
+    h.appendChild(el("span", "kind", e.kind));
+    box.appendChild(h);
+    if (e.aliases.length) box.appendChild(el("div", "mini", `also: ${e.aliases.join(", ")}`));
+    for (const c of byEntity.get(e.id) || []) {
+      const line = el(
+        "div",
+        "claim" + (c.status === "superseded" ? " superseded" : ""),
+        `${c.predicate.replace(/_/g, " ")}: ${c.value}` + (c.status === "disputed" ? "  ⚠" : "")
+      );
+      box.appendChild(line);
+    }
+    ents.appendChild(box);
+  }
+}
+
+async function loadDev() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/dev`);
+    state.dev = data;
+    const c = data.counts;
+    $("#devStats").textContent = data.generation
+      ? `${c.chapters} chapters · ${c.queries} queries · ${c.accepted} accepted` +
+        staleNote(data.run)
+      : "not read yet";
+    $("#openDevBtn").disabled = !data.generation;
+    if ($("#devDialog").open) renderDev();
+  } catch (e) { /* not read yet */ }
+}
+
+async function buildDev() {
+  if (!state.book) return;
+  const live = $("#modeSelect").value === "live";
+  if (live && !(state.settings && state.settings.ready)) {
+    toast("Configure the model provider first.");
+    openSettings();
+    return;
+  }
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/develop`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live }),
+    });
+    await loadBook(state.book.id);
+    toast(`developmental read ${run.id} started`);
+  } catch (e) { showError(e.message, "Developmental read failed"); }
+}
+
+async function openDev() {
+  await loadDev();
+  renderDev();
+  const dialog = $("#devDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function decideQuery(id, action) {
+  try {
+    await api(`/api/dev/queries/${id}/decision`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    await loadDev();
+  } catch (e) { showError(e.message, "Could not update query"); }
+}
+
+function renderDev() {
+  const d = state.dev;
+  if (!d) return;
+  const c = d.counts;
+  $("#devMeta").textContent = d.generation
+    ? `${c.chapters} chapters · ${c.queries} queries (${c.accepted} accepted, ${c.rejected} rejected)` +
+      (d.run ? ` · ${d.run.model || "?"}` : "")
+    : "not read yet";
+  $("#letterOut").textContent = d.letter ? d.letter.content : "No letter yet.";
+
+  const queries = $("#queriesOut");
+  queries.innerHTML = "";
+  $("#queryCount").textContent = d.generation ? `— ${c.queries}` : "";
+  if (!d.queries.length) {
+    queries.appendChild(el("p", "note", "No structural queries."));
+  }
+  for (const q of d.queries) {
+    const box = el("div", "dq");
+    const head = el("div", "dqhead");
+    head.appendChild(el("span", "sev " + q.severity, q.severity));
+    head.appendChild(el("span", "badge " + q.kind, q.kind));
+    head.appendChild(el("span", "", q.chapter_seq ? `chapter ${q.chapter_seq}` : "book-level"));
+    head.appendChild(el("span", "pill " + q.status, q.status));
+    box.appendChild(head);
+    box.appendChild(el("p", "issue", q.issue));
+    if (q.suggestion) box.appendChild(el("p", "sugg", q.suggestion));
+    if (q.evidence) box.appendChild(el("p", "ev", `Evidence: ${q.evidence}`));
+    if (q.status === "proposed") {
+      const row = el("div", "row2");
+      const accept = el("button", "accept", "Accept");
+      accept.onclick = () => decideQuery(q.id, "accept");
+      const reject = el("button", "", "Reject");
+      reject.onclick = () => decideQuery(q.id, "reject");
+      row.appendChild(accept);
+      row.appendChild(reject);
+      box.appendChild(row);
+    }
+    queries.appendChild(box);
+  }
+
+  const cards = $("#cardsOut");
+  cards.innerHTML = "";
+  for (const card of d.cards) {
+    const box = el("div", "chap");
+    box.appendChild(el("div", "chead", `${card.chapter_seq}. ${card.title} — ${card.word_count.toLocaleString()} words · tension ${card.tension}/5`));
+    box.appendChild(el("p", "cb", card.summary));
+    if (card.ending_hook) box.appendChild(el("p", "ev", `Ends on: ${card.ending_hook}`));
+    cards.appendChild(box);
+  }
+}
+
+async function loadCont() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/continuity`);
+    state.cont = data;
+    const c = data.counts;
+    $("#contStats").textContent = data.generation
+      ? `${c.flags} flags · ${c.open} open · ${c.dismissed} dismissed` +
+        staleNote(data.run)
+      : "not checked";
+    $("#openContBtn").disabled = !data.generation;
+    if ($("#contDialog").open) renderCont();
+  } catch (e) { /* no report yet */ }
+}
+
+async function buildCont() {
+  if (!state.book) return;
+  const live = $("#modeSelect").value === "live";
+  if (live && !(state.settings && state.settings.ready)) {
+    toast("Configure the model provider first.");
+    openSettings();
+    return;
+  }
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/continuity`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live }),
+    });
+    await loadBook(state.book.id);
+    toast(`continuity check ${run.id} started`);
+  } catch (e) { showError(e.message, "Continuity check failed"); }
+}
+
+async function openCont() {
+  await loadCont();
+  renderCont();
+  const dialog = $("#contDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function setFlagStatus(id, action) {
+  try {
+    await api(`/api/continuity/flags/${id}/status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    await loadCont();
+  } catch (e) { showError(e.message, "Could not update flag"); }
+}
+
+function renderCont() {
+  const d = state.cont;
+  if (!d) return;
+  $("#contMeta").textContent = d.generation
+    ? `${d.counts.flags} flags · ${d.counts.open} open · ${d.counts.acknowledged} acknowledged · ${d.counts.dismissed} dismissed`
+    : "not checked";
+  const out = $("#flagsOut");
+  out.innerHTML = "";
+  if (!d.flags.length) {
+    out.appendChild(el("p", "note", "No contradictions found."));
+    return;
+  }
+  for (const f of d.flags) {
+    const box = el("div", "dq");
+    const head = el("div", "dqhead");
+    head.appendChild(el("span", "sev " + f.severity, f.severity));
+    head.appendChild(el("span", "", `chapter ${f.chapter_seq}`));
+    head.appendChild(el("span", "pill " + f.status, f.status));
+    box.appendChild(head);
+    box.appendChild(el("p", "issue", `${f.subject} · ${f.predicate.replace(/_/g, " ")}`));
+    box.appendChild(el("p", "sugg", `Bible says “${f.expected}”; this passage says “${f.found}”.`));
+    box.appendChild(el("p", "ev", `“${f.quote}”`));
+    if (f.note) box.appendChild(el("p", "ev", f.note));
+    const row = el("div", "row2");
+    if (f.status !== "acknowledged") {
+      const ack = el("button", "accept", "Acknowledge");
+      ack.onclick = () => setFlagStatus(f.id, "acknowledge");
+      row.appendChild(ack);
+    }
+    if (f.status !== "dismissed") {
+      const dis = el("button", "", "Dismiss");
+      dis.onclick = () => setFlagStatus(f.id, "dismiss");
+      row.appendChild(dis);
+    }
+    if (f.status !== "open") {
+      const reop = el("button", "", "Reopen");
+      reop.onclick = () => setFlagStatus(f.id, "open");
+      row.appendChild(reop);
+    }
+    box.appendChild(row);
+    out.appendChild(box);
+  }
+}
+
+async function checkEditBible(item, card) {
+  const btn = card.querySelector(".biblecheck-btn");
+  let out = card.querySelector(".biblecheck-out");
+  if (!out) {
+    out = el("div", "biblecheck-out");
+    card.appendChild(out);
+  }
+  const live = $("#modeSelect").value === "live";
+  btn.disabled = true; btn.textContent = "Checking…";
+  try {
+    const { flags } = await api(`/api/edits/${item.id}/continuity`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live }),
+    });
+    out.innerHTML = "";
+    if (!flags.length) {
+      out.appendChild(el("div", "checknote", "No canonical fact contradicted."));
+    } else {
+      for (const f of flags) {
+        out.appendChild(el("div", "contflag",
+          `Bible: ${f.predicate.replace(/_/g, " ")} = ${f.expected} · this edit: ${f.found} — “${f.quote}”`));
+      }
+    }
+  } catch (e) {
+    out.innerHTML = "";
+    out.appendChild(el("div", "contflag", e.message));
+  } finally { btn.disabled = false; btn.textContent = "Check bible"; }
+}
+
+async function loadRevisions() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/revisions`);
+    state.revisions = data.revisions;
+    const latest = data.revisions[data.revisions.length - 1];
+    $("#revStats").textContent = latest
+      ? `v${data.current} · ${latest.word_count.toLocaleString()} words` +
+        (latest.number > 1 ? ` · ${latest.changed} changed, ${latest.added} added` : "")
+      : `v${data.current}`;
+    if ($("#revDialog").open) renderRevisions();
+  } catch (e) { /* older books may have no records */ }
+}
+
+async function openRevisions() {
+  await loadRevisions();
+  renderRevisions();
+  const dialog = $("#revDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function renderRevisions() {
+  const out = $("#revsOut");
+  out.innerHTML = "";
+  for (const rev of [...state.revisions].reverse()) {
+    const box = el("div", "rev");
+    const head = el("div", "revhead");
+    head.appendChild(document.createTextNode(`v${rev.number}`));
+    head.appendChild(el("span", "note", (rev.created_at || "").replace("T", " ").slice(0, 16)));
+    box.appendChild(head);
+    if (rev.number === 1) {
+      box.appendChild(el("div", "revmeta",
+        `Initial ingest · ${rev.word_count.toLocaleString()} words · ${rev.paragraph_count} paragraphs`));
+    } else {
+      const delta = rev.word_count - rev.words_before;
+      box.appendChild(el("div", "revmeta",
+        `${rev.word_count.toLocaleString()} words (${delta >= 0 ? "+" : ""}${delta}) · ` +
+        `changed ${rev.changed} · added ${rev.added} · removed ${rev.removed}` +
+        (rev.edits_reanchored ? ` · ${rev.edits_reanchored} pending edit(s) re-anchored` : "") +
+        (rev.edits_stale ? ` · ${rev.edits_stale} stale` : "")));
+    }
+    if (rev.chapters_added.length) {
+      box.appendChild(el("div", "revmeta", `Chapters added: ${rev.chapters_added.join(", ")}`));
+    }
+    if (rev.chapters_removed.length) {
+      box.appendChild(el("div", "revmeta", `Chapters removed: ${rev.chapters_removed.join(", ")}`));
+    }
+    for (const s of rev.samples) {
+      if (s.before) box.appendChild(el("div", "samp del", `− ${s.before}`));
+      if (s.after) box.appendChild(el("div", "samp ins", `+ ${s.after}`));
+    }
+    out.appendChild(box);
+  }
+}
+
+async function uploadRevision() {
+  const file = $("#revFile").files[0];
+  if (!file || !state.book) { toast("choose a .docx first"); return; }
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("book_id", state.book.id);
+  const btn = $("#revUploadBtn");
+  btn.disabled = true; btn.textContent = "Uploading…";
+  try {
+    const res = await api("/api/books", { method: "POST", body: fd });
+    toast(`revision ${res.book.revision} ingested`);
+    await boot();
+    await openRevisions();
+  } catch (e) { showError(e.message, "Revision upload failed"); }
+  finally {
+    btn.disabled = false; btn.textContent = "Upload revision";
+    $("#revFile").value = "";
+  }
+}
+
+async function loadReader() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/reader`);
+    state.reader = data;
+    const a = data.averages, c = data.counts;
+    $("#readerStats").textContent = data.generation
+      ? `engagement ${a.engagement}/5 · ${c.confusion} confusion · ${c.stop} stop` +
+        staleNote(data.run)
+      : "not measured";
+    $("#openReaderBtn").disabled = !data.generation;
+    if ($("#readerDialog").open) renderReader();
+  } catch (e) { /* not measured */ }
+}
+
+async function buildReader() {
+  if (!state.book) return;
+  const live = $("#modeSelect").value === "live";
+  if (live && !(state.settings && state.settings.ready)) {
+    toast("Configure the model provider first.");
+    openSettings();
+    return;
+  }
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/reader`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live }),
+    });
+    await loadBook(state.book.id);
+    toast(`reader fit ${run.id} started`);
+  } catch (e) { showError(e.message, "Reader fit failed"); }
+}
+
+async function openReader() {
+  await loadReader();
+  renderReader();
+  const dialog = $("#readerDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function renderReader() {
+  const d = state.reader;
+  if (!d) return;
+  const a = d.averages;
+  $("#readerMeta").textContent = d.generation
+    ? `${d.counts.chapters} chapters · engagement ${a.engagement} · clarity ${a.clarity} · ` +
+      `tension ${a.tension} · impact ${a.emotional_impact} · hook ${a.hook}` +
+      (d.audience ? ` · for ${d.audience}` : "")
+    : "not measured";
+  const out = $("#fitsOut");
+  out.innerHTML = "";
+  for (const fit of d.fits) {
+    const box = el("div", "fit");
+    box.appendChild(el("h4", "", `ch.${fit.chapter_seq} · ${fit.title} — ${fit.word_count.toLocaleString()} words`));
+    const scores = el("div", "scores");
+    for (const [label, key] of [["Engagement", "engagement"], ["Clarity", "clarity"],
+                                 ["Tension", "tension"], ["Impact", "emotional_impact"], ["Hook", "hook"]]) {
+      const item = el("span", "", `${label} `);
+      item.appendChild(el("b", "", `${fit[key]}`));
+      item.appendChild(document.createTextNode("/5"));
+      scores.appendChild(item);
+    }
+    box.appendChild(scores);
+    if (fit.summary) box.appendChild(el("p", "sum", fit.summary));
+    for (const point of fit.points) {
+      box.appendChild(el("p", "ev",
+        `${point.kind === "stop" ? "Would stop" : "Confused"}: “${point.quote}” — ${point.why}`));
+    }
+    out.appendChild(box);
+  }
+}
+
+async function loadFacts() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/facts`);
+    state.facts = data;
+    const c = data.counts;
+    $("#factsStats").textContent = data.generation
+      ? `${c.claims} claims · ${c.unsupported} unsupported · ${c.supported} supported` +
+        staleNote(data.run)
+      : "no ledger";
+    $("#openFactsBtn").disabled = !data.generation;
+    if ($("#factsDialog").open) renderFacts();
+  } catch (e) { /* no ledger */ }
+}
+
+async function buildFacts() {
+  if (!state.book) return;
+  const live = $("#modeSelect").value === "live";
+  if (live && !(state.settings && state.settings.ready)) {
+    toast("Configure the model provider first.");
+    openSettings();
+    return;
+  }
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/facts`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live }),
+    });
+    await loadBook(state.book.id);
+    toast(`fact claims ${run.id} started`);
+  } catch (e) { showError(e.message, "Claims extraction failed"); }
+}
+
+async function openFacts() {
+  await loadFacts();
+  renderFacts();
+  const dialog = $("#factsDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function updateFact(id, action) {
+  const input = document.getElementById(`src-${id}`);
+  const source = input ? input.value.trim() : "";
+  if (action === "support" && !source) {
+    toast("A source is required to mark a claim supported.");
+    return;
+  }
+  try {
+    await api(`/api/facts/${id}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, source }),
+    });
+    await loadFacts();
+  } catch (e) { showError(e.message, "Could not update claim"); }
+}
+
+function renderFacts() {
+  const d = state.facts;
+  if (!d) return;
+  const c = d.counts;
+  $("#factsMeta").textContent = d.generation
+    ? `${c.claims} claims · ${c.unsupported} unsupported · ${c.supported} supported · ` +
+      `${c.disputed} disputed (${Math.round(c.unsupported_rate * 100)}% unsourced)`
+    : "no ledger";
+  $("#factTabUnsupported").className = state.factsFilter === "unsupported" ? "on" : "";
+  $("#factTabAll").className = state.factsFilter === "all" ? "on" : "";
+
+  const out = $("#factClaimsOut");
+  out.innerHTML = "";
+  const claims = state.factsFilter === "unsupported"
+    ? d.claims.filter((x) => x.status === "unsupported")
+    : d.claims;
+  if (!claims.length) {
+    out.appendChild(el("p", "note", "No claims in this view."));
+    return;
+  }
+  for (const fact of claims.slice(0, 200)) {
+    const box = el("div", "fact");
+    const head = el("div", "dqhead");
+    head.appendChild(el("span", "pill " + fact.status, fact.status));
+    head.appendChild(el("span", "badge " + fact.kind, fact.kind));
+    head.appendChild(el("span", "", `chapter ${fact.chapter_seq}`));
+    head.appendChild(el("span", "", `#${fact.id}`));
+    box.appendChild(head);
+    box.appendChild(el("p", "stmt", fact.statement));
+    box.appendChild(el("p", "quote", `“${fact.quote}”`));
+    if (fact.source) {
+      box.appendChild(el("p", "srcline",
+        `Source: ${fact.source}${fact.source_url ? ` — ${fact.source_url}` : ""}`));
+    }
+    if (fact.note) box.appendChild(el("p", "ev", fact.note));
+    const row = el("div", "src");
+    const input = el("input");
+    input.id = `src-${fact.id}`;
+    input.placeholder = "Source: archive, book, URL, interviewee…";
+    input.value = fact.source || "";
+    row.appendChild(input);
+    const support = el("button", "support", "Supported");
+    support.onclick = () => updateFact(fact.id, "support");
+    const dispute = el("button", "", "Dispute");
+    dispute.onclick = () => updateFact(fact.id, "dispute");
+    const unsupport = el("button", "", "Unsupported");
+    unsupport.onclick = () => updateFact(fact.id, "unsupport");
+    row.appendChild(support);
+    row.appendChild(dispute);
+    row.appendChild(unsupport);
+    box.appendChild(row);
+    out.appendChild(box);
+  }
+  if (claims.length > 200) {
+    out.appendChild(el("p", "note", `Showing the first 200 of ${claims.length}.`));
+  }
+}
+
+async function loadAi() {
+  if (!state.book) return;
+  try {
+    const data = await api(`/api/books/${state.book.id}/ai`);
+    state.ai = data;
+    const c = data.counts;
+    $("#aiStats").textContent = data.generation
+      ? `${c.flagged}/${c.examined} flagged · avg ${c.average_score} · ${data.book_level}` +
+        staleNote(data.run)
+      : "not analysed";
+    $("#openAiBtn").disabled = !data.generation;
+    if ($("#aiDialog").open) renderAi();
+  } catch (e) { /* not analysed */ }
+}
+
+async function buildAi() {
+  if (!state.book) return;
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/ai`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+    await loadBook(state.book.id);
+    toast(`AI signal pass ${run.id} started`);
+  } catch (e) { showError(e.message, "AI signal pass failed"); }
+}
+
+async function openAi() {
+  await loadAi();
+  renderAi();
+  const dialog = $("#aiDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function renderAi() {
+  const d = state.ai;
+  if (!d) return;
+  $("#aiDisclaimer").textContent = d.disclaimer;
+  const c = d.counts;
+  const chapterBits = Object.entries(d.chapters || {})
+    .map(([seq, s]) => `ch.${seq} ${s.flagged}/${s.examined} (avg ${s.average})`)
+    .join(" · ");
+  $("#aiMeta").textContent = d.generation
+    ? `${c.flagged} of ${c.examined} paragraphs flagged (${Math.round(c.rate * 100)}%) · ` +
+      `average ${c.average_score}/100 · book-level ${d.book_level}` +
+      (chapterBits ? ` · ${chapterBits}` : "")
+    : "not analysed";
+  if (d.generation && d.book_level === "elevated" && !d.signals.length) {
+    $("#aiMeta").textContent +=
+      " — elevated book-level pattern even though no single paragraph crossed the threshold.";
+  }
+  const out = $("#aiSignalsOut");
+  out.innerHTML = "";
+  if (!d.signals.length) {
+    out.appendChild(el("p", "note", "No paragraphs crossed the signal threshold."));
+    return;
+  }
+  for (const signal of d.signals) {
+    const box = el("div", "signal");
+    const head = el("div", "sighead");
+    head.appendChild(el("span", "sigscore", `${signal.score}/100`));
+    head.appendChild(el("span", "", `chapter ${signal.chapter_seq}`));
+    for (const cat of signal.categories) head.appendChild(el("span", "badge", cat));
+    box.appendChild(head);
+    box.appendChild(el("p", "quote", `“${signal.quote}”`));
+    if (signal.matches.length) {
+      box.appendChild(el("p", "mini", `Matched: ${signal.matches.join("; ")}`));
+    }
+    out.appendChild(box);
+  }
+}
+
+async function exportReport(fmt) {
+  if (!state.book) return;
+  const out = $("#reportOut");
+  out.textContent = "Building…";
+  try {
+    const res = await api(`/api/books/${state.book.id}/report`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ format: fmt }),
+    });
+    out.innerHTML = "";
+    const link = el("a", "dl", `Download ${res.name} ↓`);
+    link.href = res.url;
+    out.appendChild(link);
+    toast("report ready");
+  } catch (e) { out.textContent = ""; showError(e.message, "Report export failed"); }
+}
+
+function visibleItems() {
+  if (state.filter === "all") return state.items;
+  return state.items.filter((i) => i.status === "proposed");
+}
+
+function render() {
+  const list = $("#list");
+  list.innerHTML = "";
+
+  if (state.run && state.run.stage === "bible") {
+    renderEmptyInto(list, "This run built the story bible. Open the bible panel to review it.");
+    return;
+  }
+  if (state.run && state.run.stage === "develop") {
+    renderEmptyInto(list, "This run produced a developmental read. Open it from the rail.");
+    return;
+  }
+  if (state.run && state.run.stage === "continuity") {
+    renderEmptyInto(list, "This run checked continuity. Open the report from the rail.");
+    return;
+  }
+  if (state.run && state.run.stage === "reader") {
+    renderEmptyInto(list, "This run measured reader fit. Open the report from the rail.");
+    return;
+  }
+  if (state.run && state.run.stage === "facts") {
+    renderEmptyInto(list, "This run extracted fact claims. Open the ledger from the rail.");
+    return;
+  }
+  if (state.run && state.run.stage === "ai") {
+    renderEmptyInto(list, "This run analysed AI-writing signals. Open the report from the rail.");
+    return;
+  }
+
+  const tabs = el("div", "tabs");
+  for (const [key, label] of [["proposed", "To review"], ["all", "All edits"]]) {
+    const b = el("button", state.filter === key ? "on" : "", label);
+    b.onclick = () => { state.filter = key; state.idx = 0; render(); };
+    tabs.appendChild(b);
+  }
+  list.appendChild(tabs);
+
+  const items = visibleItems();
+  if (!items.length) {
+    renderEmptyInto(list, state.items.length ? "Nothing left to review." : "No edits from this run.");
+    return;
+  }
+  state.idx = Math.min(state.idx, items.length - 1);
+  items.forEach((item, i) => list.appendChild(renderCard(item, i === state.idx, i)));
+  const active = list.querySelector(".card.active");
+  if (active) active.focus({ preventScroll: true });
+}
+
+function renderCard(item, active, index) {
+  const card = el("article", "card" + (active ? " active" : ""));
+  card.tabIndex = 0;
+  card.onclick = () => { state.idx = index; render(); };
+
+  const meta = el("div", "meta");
+  meta.appendChild(el("span", "badge " + item.category, item.category));
+  meta.appendChild(el("span", "pill " + item.status, item.status));
+  meta.appendChild(el("span", "", `ch.${item.paragraph.chapter_seq} · ¶${item.paragraph.seq} · sc.${(item.paragraph.scene_seq || 0) + 1}`));
+  meta.appendChild(el("span", "", `confidence ${item.confidence.toFixed(2)}`));
+  meta.appendChild(el("span", "", `#${item.id}`));
+  card.appendChild(meta);
+
+  const p = el("p", "text");
+  p.appendChild(document.createTextNode(item.paragraph.text.slice(0, item.char_start)));
+  for (const seg of item.diff) {
+    if (seg.op === "equal") p.appendChild(document.createTextNode(seg.text));
+    else p.appendChild(el(seg.op === "del" ? "del" : "ins", "", seg.text));
+  }
+  p.appendChild(document.createTextNode(item.paragraph.text.slice(item.char_end)));
+  card.appendChild(p);
+
+  if (item.rationale) {
+    const why = el("div", "why");
+    why.appendChild(el("b", "", "Why  "));
+    why.appendChild(document.createTextNode(item.rationale));
+    card.appendChild(why);
+  }
+
+  if (item.status === "proposed") {
+    const actions = el("div", "actions");
+    const accept = el("button", "accept", "Accept");
+    accept.onclick = (ev) => { ev.stopPropagation(); decide(item, "accept"); };
+    const reject = el("button", "reject", "Reject");
+    reject.onclick = (ev) => { ev.stopPropagation(); decide(item, "reject"); };
+    actions.appendChild(accept);
+    actions.appendChild(reject);
+    actions.appendChild(el("span", "kbd", "a"));
+    actions.appendChild(el("span", "kbd", "r"));
+    const check = el("button", "biblecheck-btn", "Check bible");
+    check.onclick = (ev) => { ev.stopPropagation(); checkEditBible(item, card); };
+    actions.appendChild(check);
+    card.appendChild(actions);
+  }
+  return card;
+}
+
+async function decide(item, action) {
+  try {
+    const res = await api(`/api/edits/${item.id}/decision`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    item.status = res.edit.status;
+    item.status_reason = res.edit.status_reason;
+    const counts = { proposed: 0, accepted: 0, rejected: 0 };
+    for (const i of state.items) counts[i.status] = (counts[i.status] || 0) + 1;
+    updateCounts(counts);
+    const remaining = visibleItems();
+    if (state.filter === "proposed") state.idx = Math.max(0, Math.min(state.idx, remaining.length - 1));
+    render();
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------- provider settings ---------- */
+
+async function loadSettings() {
+  try {
+    state.settings = await api("/api/settings");
+    renderProviderLine();
+  } catch (e) { toast(e.message); }
+}
+
+function renderProviderLine() {
+  const line = $("#providerLine");
+  const s = state.settings;
+  if (!s) { line.textContent = "settings unavailable"; return; }
+  if (s.ready) {
+    line.className = "provider ok";
+    line.textContent = `live: ${s.model} · key ${s.api_key_hint} · ${s.source}`;
+  } else {
+    line.className = "provider warn";
+    line.textContent = `live: not configured (${s.missing.join(", ")}) — click to set up`;
+  }
+}
+
+function fillSettingsForm() {
+  const s = state.settings || {};
+  $("#setBaseUrl").value = s.base_url || "";
+  $("#setModel").value = s.model || "";
+  $("#setMaxTokens").value = s.max_tokens || 8000;
+  $("#setApiKey").value = "";
+  $("#setKeyHint").textContent = s.api_key_set
+    ? `A key is saved (${s.api_key_hint}); leave blank to keep it.`
+    : "No key saved.";
+  $("#settingsPath").textContent = s.path ? `Settings file: ${s.path}` : "";
+  $("#providerSaved").textContent = "";
+  $("#testOut").textContent = "";
+  const b = state.book;
+  $("#bookTitle").value = b ? b.title : "";
+  $("#bookAuthor").value = b ? b.author : "";
+  $("#bookAudience").value = b ? (b.audience || "") : "";
+  $("#bookStyle").value = b ? (b.style_sheet || "") : "";
+  $("#bookVoice").value = b ? (b.voice_samples || []).join("\n\n") : "";
+  $("#bookHint").textContent = b ? `${(b.voice_samples || []).length} voice sample(s)` : "no manuscript selected";
+  $("#bookSaved").textContent = "";
+}
+
+async function loadUnmatched() {
+  try {
+    const { requests } = await api("/api/diagnostics/unmatched");
+    const out = $("#unmatchedOut");
+    out.innerHTML = "";
+    if (!requests.length) { out.textContent = "none"; return; }
+    for (const r of requests.slice(-8).reverse()) {
+      out.appendChild(el("div", "", `${r.at}  ${r.method} ${r.path} → ${r.status}   ua=${r.user_agent || "—"}`));
+    }
+  } catch (e) { /* diagnostics are best-effort */ }
+}
+
+async function openSettings() {
+  await loadMe();
+  await loadSettings();
+  fillSettingsForm();
+  loadUnmatched();
+  const dialog = $("#settingsDialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function saveProvider() {
+  const body = {
+    base_url: $("#setBaseUrl").value,
+    model: $("#setModel").value,
+  };
+  const maxTokens = Number($("#setMaxTokens").value);
+  if (Number.isFinite(maxTokens) && maxTokens > 0) body.max_tokens = maxTokens;
+  const key = $("#setApiKey").value.trim();
+  if (key) body.api_key = key;
+  try {
+    state.settings = await api("/api/settings", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    renderProviderLine();
+    fillSettingsForm();
+    $("#providerSaved").textContent = state.settings.ready
+      ? "Saved. Live runs are ready."
+      : `Saved, but still missing: ${state.settings.missing.join(", ")}.`;
+  } catch (e) { $("#providerSaved").textContent = ""; showError(e.message, "Could not save provider"); }
+}
+
+async function clearKey() {
+  if (!confirm("Remove the saved API key? Environment variables (if any) will be used instead.")) return;
+  try {
+    state.settings = await api("/api/settings", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clear_api_key: true }),
+    });
+    renderProviderLine();
+    fillSettingsForm();
+    $("#setKeyHint").textContent = "Saved key removed.";
+  } catch (e) { toast(e.message); }
+}
+
+async function testProvider() {
+  const btn = $("#testBtn");
+  btn.disabled = true;
+  $("#testOut").textContent = "Testing…";
+  const body = { base_url: $("#setBaseUrl").value, model: $("#setModel").value };
+  const key = $("#setApiKey").value.trim();
+  if (key) body.api_key = key;
+  try {
+    const res = await api("/api/settings/test", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    $("#testOut").textContent =
+      `OK · ${res.latency_ms} ms · ${res.model} replied "${res.reply || "—"}"`;
+  } catch (e) {
+    $("#testOut").textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+
+async function saveBookSetup() {
+  if (!state.book) { toast("ingest a manuscript first"); return; }
+  const voice = $("#bookVoice").value
+    .split(/\n\s*\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  try {
+    const res = await api(`/api/books/${state.book.id}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: $("#bookTitle").value,
+        author: $("#bookAuthor").value,
+        audience: $("#bookAudience").value,
+        style_sheet: $("#bookStyle").value,
+        voice_samples: voice,
+      }),
+    });
+    state.book = res.book;
+    $("#bookHint").textContent = `${(res.book.voice_samples || []).length} voice sample(s)`;
+    $("#bookSaved").textContent = "Saved. Applied to the next run.";
+    toast("book setup saved");
+    await boot();
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------- runs / decisions / export ---------- */
+
+async function runNow() {
+  if (!state.book) return;
+  const live = $("#modeSelect").value === "live";
+  if (live && !(state.settings && state.settings.ready)) {
+    toast("Configure the model provider first.");
+    openSettings();
+    return;
+  }
+  const chapter = $("#chapterSelect").value;
+  if (live && !chapter && !confirm(
+    "A whole-book live run can take hours. It runs in the background and can be watched " +
+    "from this tab, but a chapter gives faster feedback.\n\nContinue with the whole book?"
+  )) return;
+  const btn = $("#runBtn");
+  btn.disabled = true; btn.textContent = "Running…";
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/runs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live, chapter: chapter ? Number(chapter) : null }),
+    });
+    await loadBook(state.book.id);
+    if (run.status === "queued" || run.status === "running") {
+      toast(`run ${run.id} started — you can close this tab; the run continues on the server`);
+    } else if (run.edit_count === 0) {
+      toast("No edits proposed — try another chapter or the live model.");
+    } else {
+      toast(`run ${run.id}: ${run.edit_count} edit(s)`);
+    }
+  } catch (e) {
+    try { await loadBook(state.book.id); } catch (_) { /* keep original error */ }
+    showError(e.message, "Run failed");
+  }
+  finally { if (!state.pollTimer) { btn.disabled = false; btn.textContent = "Run line edit"; } }
+}
+
+async function copyNow() {
+  if (!state.book) return;
+  try {
+    const { run } = await api(`/api/books/${state.book.id}/copy`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+    await loadBook(state.book.id);
+    toast(`copy pass ${run.id} started`);
+  } catch (e) { showError(e.message, "Copy pass failed"); }
+}
+
+async function acceptAll() {
+  if (!state.run) return;
+  if (!confirm("Accept every remaining proposed edit in this run?")) return;
+  try {
+    const res = await api(`/api/runs/${state.run.id}/accept-all`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+    toast(`accepted ${res.accepted}`);
+    await loadRun(state.run.id);
+  } catch (e) { toast(e.message); }
+}
+
+async function exportNow() {
+  if (!state.book) return;
+  const btn = $("#exportBtn");
+  btn.disabled = true; btn.textContent = "Exporting…";
+  try {
+    const res = await api(`/api/books/${state.book.id}/export`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+    const out = $("#exportOut"); out.innerHTML = "";
+    out.appendChild(el("div", "note", `${res.report.edits_applied} edit(s) in ${res.report.paragraphs_changed} paragraph(s)`));
+    const a = el("a", "dl", "Download tracked changes ↓"); a.href = res.tracked; out.appendChild(a);
+    if (res.clean) { const c = el("a", "dl", "Download clean copy ↓"); c.href = res.clean; out.appendChild(c); }
+    await loadExports();
+    toast("export ready");
+  } catch (e) { showError(e.message, "Export failed"); }
+  finally { btn.disabled = false; btn.textContent = "Export tracked DOCX"; }
+}
+
+async function loadExports() {
+  if (!state.book) return;
+  try {
+    const { exports } = await api(`/api/books/${state.book.id}/exports`);
+    const out = $("#exportsOut");
+    out.innerHTML = "";
+    if (!exports.length) { out.appendChild(el("p", "note", "none yet")); return; }
+    for (const x of exports.slice(0, 6)) {
+      const a = el("a", "dl", `${x.kind} · ${Math.round(x.bytes / 1024)} KB · ${new Date(x.modified * 1000).toLocaleTimeString()}`);
+      a.href = x.url;
+      out.appendChild(a);
+    }
+  } catch (e) { /* non-fatal */ }
+}
+
+async function upload() {
+  const f = $("#fileInput").files[0];
+  if (!f) { toast("choose a .docx first"); return; }
+  const fd = new FormData(); fd.append("file", f);
+  const btn = $("#uploadBtn");
+  btn.disabled = true; btn.textContent = "Ingesting…";
+  try {
+    const res = await api("/api/books", { method: "POST", body: fd });
+    toast(`ingested ${res.book.title} — ${res.book.word_count.toLocaleString()} words`);
+    await boot();
+  } catch (e) { showError(e.message, "Ingest failed"); }
+  finally { btn.disabled = false; btn.textContent = "Ingest DOCX"; }
+}
+
+function renderEmpty(msg) { const l = $("#list"); l.innerHTML = ""; renderEmptyInto(l, msg); }
+function renderEmptyInto(node, msg) { node.appendChild(el("div", "empty", msg)); }
+
+/* ---------- wiring ---------- */
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if ($("#settingsDialog").open) return;
+  const items = visibleItems();
+  if (!items.length) return;
+  if (e.key === "j" || e.key === "ArrowDown") { state.idx = Math.min(items.length - 1, state.idx + 1); render(); e.preventDefault(); }
+  else if (e.key === "k" || e.key === "ArrowUp") { state.idx = Math.max(0, state.idx - 1); render(); e.preventDefault(); }
+  else if (e.key === "a") { const it = items[state.idx]; if (it && it.status === "proposed") decide(it, "accept"); }
+  else if (e.key === "r") { const it = items[state.idx]; if (it && it.status === "proposed") decide(it, "reject"); }
+  else if (e.key === "f") { state.filter = state.filter === "proposed" ? "all" : "proposed"; state.idx = 0; render(); }
+});
+
+$("#bookSelect").onchange = (e) => loadBook(e.target.value);
+$("#runSelect").onchange = (e) => { if (e.target.value) loadRun(e.target.value); };
+$("#runBtn").onclick = runNow;
+$("#copyBtn").onclick = copyNow;
+$("#acceptAllBtn").onclick = acceptAll;
+$("#exportBtn").onclick = exportNow;
+$("#uploadBtn").onclick = upload;
+$("#settingsBtn").onclick = openSettings;
+$("#providerLine").onclick = openSettings;
+$("#closeSettings").onclick = () => $("#settingsDialog").close();
+$("#saveProvider").onclick = saveProvider;
+$("#clearKey").onclick = clearKey;
+$("#testBtn").onclick = testProvider;
+$("#saveBook").onclick = saveBookSetup;
+$("#errorClose").onclick = hideError;
+$("#bibleBtn").onclick = buildBible;
+$("#openBibleBtn").onclick = openBible;
+$("#closeBible").onclick = () => $("#bibleDialog").close();
+$("#devBtn").onclick = buildDev;
+$("#openDevBtn").onclick = openDev;
+$("#closeDev").onclick = () => $("#devDialog").close();
+$("#contBtn").onclick = buildCont;
+$("#openContBtn").onclick = openCont;
+$("#closeCont").onclick = () => $("#contDialog").close();
+$("#revBtn").onclick = openRevisions;
+$("#revUploadBtn").onclick = () => $("#revFile").click();
+$("#revFile").onchange = uploadRevision;
+$("#closeRev").onclick = () => $("#revDialog").close();
+$("#forgetToken").onclick = () => {
+  localStorage.removeItem("editorial_token");
+  toast("API token forgotten");
+};
+$("#addUserBtn").onclick = addUser;
+$("#readerBtn").onclick = buildReader;
+$("#openReaderBtn").onclick = openReader;
+$("#closeReader").onclick = () => $("#readerDialog").close();
+$("#factsBtn").onclick = buildFacts;
+$("#openFactsBtn").onclick = openFacts;
+$("#closeFacts").onclick = () => $("#factsDialog").close();
+$("#factTabUnsupported").onclick = () => { state.factsFilter = "unsupported"; renderFacts(); };
+$("#factTabAll").onclick = () => { state.factsFilter = "all"; renderFacts(); };
+$("#aiBtn").onclick = buildAi;
+$("#openAiBtn").onclick = openAi;
+$("#closeAi").onclick = () => $("#aiDialog").close();
+$("#reportDocx").onclick = () => exportReport("docx");
+$("#reportMd").onclick = () => exportReport("md");
+$("#reportCsv").onclick = () => exportReport("csv");
+$("#refreshUnmatched").onclick = loadUnmatched;
+
+boot().catch((e) => toast(e.message));
+</script>
+</body>
+</html>

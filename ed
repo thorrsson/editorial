@@ -1,0 +1,9 @@
+#!/bin/sh
+# Repo-local launcher so `./ed` always means the editorial CLI, never the
+# Unix line editor, and never depends on the venv being activated.
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ ! -x "$DIR/.venv/bin/ed" ]; then
+  echo "editorial venv is missing. Run: uv venv && uv pip install -e '.[dev]'" >&2
+  exit 1
+fi
+exec "$DIR/.venv/bin/ed" "$@"
