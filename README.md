@@ -15,20 +15,26 @@ quotes the paragraph it came from.
 
 **Documentation:** https://thorrsson.github.io/editorial/
 
-```
-DOCX ──▶ ingest ──▶ stable paragraph IDs + scenes
-                        │
-        ┌───────────────┼──────────────────────┬───────────────┐
-        ▼               ▼                      ▼               ▼
-  story bible      developmental read     continuity       fact claims
-  (claims,         (cards → letter →      (prose vs.       (non-fiction
-   disputes)        Gate A queries)        canonical facts) assertions)
-        │               │                      │               │
-        └───────────────┴──────────┬───────────┴───────────────┘
-                                   ▼
-        line edit / copy ──▶ review gate ──▶ tracked-changes DOCX
-                                   │
-                    reader fit · AI signals · reports packet
+```mermaid
+flowchart TB
+    DOCX["DOCX manuscript"] --> ingest["Ingest<br/>stable paragraph IDs + scenes"]
+    ingest --> bible["Story bible<br/>claims, disputes"]
+    ingest --> dev["Developmental read<br/>cards → letter → Gate A queries"]
+    ingest --> continuity["Continuity<br/>prose vs. canonical facts"]
+    ingest --> facts["Fact claims<br/>non-fiction assertions"]
+    bible --> review
+    dev --> review
+    continuity --> review
+    facts --> review
+    review["Human review gate<br/>line edit / copy · accept or reject"] --> tracked["Tracked-changes DOCX<br/>clean copy alongside"]
+    review --> reports["Reader fit · AI signals<br/>reports packet"]
+
+    classDef paper fill:#fffdf9,stroke:#ded5c8,color:#2b2520;
+    classDef accent fill:#f0e5d9,stroke:#9c4426,color:#2b2520;
+    classDef output fill:#e2f1e6,stroke:#245c39,color:#245c39;
+    class paper,ingest,bible,dev,continuity,facts;
+    class accent,review;
+    class output,tracked,reports;
 ```
 
 ## What is in the box
