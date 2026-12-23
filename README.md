@@ -1,5 +1,10 @@
 # Editorial — M3
 
+[![CI](https://github.com/thorrsson/editorial/actions/workflows/ci.yml/badge.svg)](https://github.com/thorrsson/editorial/actions/workflows/ci.yml)
+[![Docs](https://github.com/thorrsson/editorial/actions/workflows/pages.yml/badge.svg)](https://thorrsson.github.io/editorial/)
+
+Documentation site: **https://thorrsson.github.io/editorial/** · build locally with `uv pip install -e '.[docs]' && mkdocs serve`.
+
 A working vertical slice of the editorial fleet described in [`PLAN.md`](PLAN.md):
 
 ```

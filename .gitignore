@@ -13,3 +13,4 @@ sample/
 .env
 .env.*
 !.env.example
+site/
