@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Run tests
+        run: pytest -q
+
+  postgres:
+    name: Tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pg
+          POSTGRES_DB: editorial
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      EDITORIAL_TEST_POSTGRES: postgresql://postgres:pg@127.0.0.1:5432/editorial
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Run PostgreSQL test
+        run: pytest tests/test_postgres.py -q
+
+  docs:
+    name: Docs (strict build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install MkDocs
+        run: pip install "mkdocs-material>=9.5,<10"
+      - name: Build docs
+        run: mkdocs build --strict
+
+  compose:
+    name: Docker compose smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start stack
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_USER=editorial
+          POSTGRES_PASSWORD=ci-password-123
+          POSTGRES_DB=editorial
+          APP_PORT=8000
+          EDITORIAL_AUTH=required
+          EDITORIAL_BASE_URL=
+          EDITORIAL_MODEL=
+          EDITORIAL_API_KEY=
+          EOF
+          docker compose up -d --build
+          ready=""
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then ready=1; break; fi
+            sleep 2
+          done
+          if [ -z "$ready" ]; then
+            docker compose logs --tail=80 app
+            exit 1
+          fi
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/books)" = "401"
+          TOKEN=$(docker compose exec -T app ed users add --email ci@example.com --role admin | sed -n 's/^token (shown once): //p')
+          test -n "$TOKEN"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/books)" = "200"
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v || true

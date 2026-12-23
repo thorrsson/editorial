@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.2", "pytest-cov>=5"]
+docs = ["mkdocs-material>=9.5,<10"]
 
 [project.scripts]
 ed = "editorial.cli:main"

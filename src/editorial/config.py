@@ -6,8 +6,7 @@ raw key; the UI only ever sees a hint. Credentials live in
 directory with `EDITORIAL_CONFIG_DIR`).
 
 This is not a secrets vault. For a shared machine or a production deployment,
-use environment variables sourced from your secret manager; M1 in PLAN.md calls
-for proper secrets handling.
+use environment variables sourced from your secret manager.
 """
 
 from __future__ import annotations

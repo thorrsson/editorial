@@ -13,3 +13,7 @@ tests
 sample
 .env
 .env.*
+docs
+site
+mkdocs.yml
+.github

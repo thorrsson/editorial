@@ -1,0 +1,16 @@
+:root {
+  --md-primary-fg-color: #1f2933;
+  --md-primary-fg-color--light: #3e4c59;
+  --md-primary-fg-color--dark: #111827;
+  --md-accent-fg-color: #a8432a;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #111827;
+  --md-accent-fg-color: #e08a5b;
+}
+.md-typeset h1, .md-typeset h2 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: -0.01em;
+}
+.md-typeset table:not([class]) { font-size: 0.78rem; }
+.md-typeset code { font-size: 0.82em; }

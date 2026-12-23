@@ -1,3 +1,6 @@
+> **Historical planning document.** Milestone labels (M0–M4) describe the original plan.
+> Current documentation lives in [`docs/`](docs/index.md) and at https://thorrsson.github.io/editorial/.
+
 # Editorial Fleet — Implementation Plan
 
 Status: draft v0.1 · 2026-12-10

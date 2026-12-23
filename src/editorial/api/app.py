@@ -1,7 +1,7 @@
 """HTTP API + review UI.
 
-M0 is a single-operator tool: bind to localhost, no auth. Do not expose this
-port. Auth/RBAC is an M1 item, listed in PLAN.md.
+Local mode is a single-operator tool: bind to localhost. Set
+EDITORIAL_AUTH=required to enable bearer-token auth.
 """
 
 from __future__ import annotations
