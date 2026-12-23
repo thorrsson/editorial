@@ -1,6 +1,6 @@
 [project]
 name = "editorial"
-version = "0.11.0"
+version = "0.12.0"
 description = "Editorial fleet — M0 vertical slice (ingest, line edit, tracked changes, review gate)"
 requires-python = ">=3.11"
 dependencies = [

@@ -1,0 +1,15 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+*.db
+*.db-wal
+*.db-shm
+exports
+uploads
+tests
+sample
+.env
+.env.*

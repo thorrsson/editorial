@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-editorial}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-editorial}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      EDITORIAL_DB: postgresql://${POSTGRES_USER:-editorial}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-editorial}
+      EDITORIAL_AUTH: ${EDITORIAL_AUTH-required}
+      EDITORIAL_BASE_URL: ${EDITORIAL_BASE_URL:-}
+      EDITORIAL_MODEL: ${EDITORIAL_MODEL:-}
+      EDITORIAL_API_KEY: ${EDITORIAL_API_KEY:-}
+      DB_WAIT_SECONDS: ${DB_WAIT_SECONDS:-60}
+    volumes:
+      - appdata:/data
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  appdata:

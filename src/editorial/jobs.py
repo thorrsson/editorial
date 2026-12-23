@@ -118,7 +118,9 @@ def execute(store: Store, job: Job) -> None:
 
 class JobWorker:
     def __init__(self, db_path: str | None = None):
-        self.db_path = db_path or os.environ.get("EDITORIAL_DB", "editorial.db")
+        from .config import database_dsn
+
+        self.db_path = db_path or database_dsn()
         self._stop = threading.Event()
         self.thread = threading.Thread(target=self._loop, name="editorial-worker", daemon=True)
 

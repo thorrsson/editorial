@@ -70,7 +70,7 @@ async def lifespan(app: FastAPI):
         worker.stop()
 
 
-app = FastAPI(title="Editorial Fleet", version="0.11.0", lifespan=lifespan)
+app = FastAPI(title="Editorial Fleet", version="0.12.0", lifespan=lifespan)
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 log = logging.getLogger("editorial.http")
 
@@ -194,7 +194,7 @@ async def reject_cross_origin(request: Request, call_next):
 
 
 def get_store() -> Store:
-    return Store(os.environ.get("EDITORIAL_DB", "editorial.db"))
+    return Store(config.database_dsn())
 
 
 def fail_stale_runs(active_run_ids: set[str] | None = None) -> int:

@@ -410,6 +410,7 @@
 
     <section>
       <h3>Where keys live</h3>
+      <p class="note" id="dbInfo"></p>
       <p class="note" id="settingsPath"></p>
       <p class="note">Stored with owner-only permissions, never returned to this page.
         Use environment variables instead on a shared or production machine.</p>
@@ -1703,7 +1704,10 @@ function fillSettingsForm() {
   $("#setKeyHint").textContent = s.api_key_set
     ? `A key is saved (${s.api_key_hint}); leave blank to keep it.`
     : "No key saved.";
-  $("#settingsPath").textContent = s.path ? `Settings file: ${s.path}` : "";
+  $("#settingsPath").textContent = s.path ? `Config file: ${s.path}` : "";
+  if (s.database) {
+    $("#dbInfo").textContent = `Database: ${s.database.name} (${s.database.dsn}) · source: ${s.database.source}`;
+  }
   $("#providerSaved").textContent = "";
   $("#testOut").textContent = "";
   const b = state.book;
