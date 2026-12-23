@@ -78,3 +78,14 @@ def test_no_structure_falls_back_to_single_chapter(store, tmp_path):
     book, paras = ingest_docx(store, path, book_id="one")
     assert book.chapter_detection == "single-chapter"
     assert all(p.chapter_seq == 0 for p in paras)
+
+
+def test_ingest_rejects_unsafe_book_id(store, sample_docx):
+    import pytest
+
+    from editorial.ingest.service import ingest_docx
+
+    with pytest.raises(ValueError):
+        ingest_docx(store, sample_docx, book_id="../evil")
+    with pytest.raises(ValueError):
+        ingest_docx(store, sample_docx, book_id="has space")

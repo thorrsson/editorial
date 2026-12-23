@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{#
+  Adds a page-specific class to the content column so the home page can use a
+  wider landing-page layout while documentation pages keep the standard shell.
+#}
+{% block container %}
+  <div class="md-content{% if page.is_homepage %} md-content--home{% endif %}" data-md-component="content">
+    {% if "navigation.path" in features %}
+      {% include "partials/path.html" %}
+    {% endif %}
+    <article class="md-content__inner md-typeset">
+      {% block content %}
+        {% if not page.is_homepage %}
+          <p class="eyebrow">{% if page.url.startswith("editors/") %}Editors{% else %}Documentation{% endif %}</p>
+        {% endif %}
+        {% include "partials/content.html" %}
+      {% endblock %}
+    </article>
+  </div>
+{% endblock %}

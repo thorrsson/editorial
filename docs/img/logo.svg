@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cf6a3f"/>
+      <stop offset="1" stop-color="#93391f"/>
+    </linearGradient>
+    <linearGradient id="page-left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf2"/>
+      <stop offset="1" stop-color="#f7ebda"/>
+    </linearGradient>
+    <linearGradient id="page-right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5e5d0"/>
+      <stop offset="1" stop-color="#e8d2b4"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#tile)"/>
+  <path d="M512 296C430 246 332 234 232 254v492c100-20 198-8 280 42z" fill="url(#page-left)"/>
+  <path d="M512 296c82-50 180-62 280-42v492c-100-20-198-8-280 42z" fill="url(#page-right)"/>
+  <path d="M512 312v470" stroke="#c69f77" stroke-width="18" stroke-linecap="round"/>
+  <g fill="none" stroke="#b48a63" stroke-width="20" stroke-linecap="round">
+    <path d="M304 388c56-8 112-2 162 20"/>
+    <path d="M304 472c56-8 112-2 162 20"/>
+    <path d="M304 556c56-8 112-2 162 20"/>
+    <path d="M720 388c-56-8-112-2-162 20"/>
+    <path d="M720 472c-56-8-112-2-162 20"/>
+    <path d="M720 556c-56-8-112-2-162 20"/>
+  </g>
+  <circle cx="512" cy="790" r="30" fill="#93391f"/>
+  <path d="M512 760v-96" stroke="#93391f" stroke-width="16" stroke-linecap="round"/>
+</svg>
