@@ -15,9 +15,18 @@ from .docx_reader import read_docx
 from .ids import normalize, paragraph_id
 
 
+BOOK_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
 def slugify(value: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return slug or "book"
+
+
+def validate_book_id(book_id: str) -> str:
+    if not BOOK_ID_RE.match(book_id):
+        raise ValueError("book id must match ^[a-z0-9][a-z0-9-]{0,63}$")
+    return book_id
 
 
 def ingest_docx(
@@ -33,7 +42,7 @@ def ingest_docx(
 ) -> tuple[Book, list[Paragraph]]:
     path = Path(path)
     parsed = read_docx(path)
-    book_id = book_id or slugify(path.stem)
+    book_id = validate_book_id(book_id or slugify(path.stem))
 
     existing = store.get_book(book_id)
     revision = existing.revision + 1 if existing else 1

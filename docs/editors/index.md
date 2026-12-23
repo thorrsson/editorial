@@ -17,10 +17,15 @@ checkpoints.
 
 ## A sensible order
 
-```
-ingest → story bible → developmental read (Gate A) → continuity
-       → line edit / copy → review → export packet
-```
+<ol class="flow-steps">
+  <li><strong>Ingest</strong><span>DOCX → stable IDs</span></li>
+  <li><strong>Story bible</strong><span>entities &amp; claims</span></li>
+  <li><strong>Developmental read</strong><span>cards → letter → Gate A</span></li>
+  <li><strong>Continuity</strong><span>prose vs. canonical facts</span></li>
+  <li><strong>Line edit / copy</strong><span>proposed changes</span></li>
+  <li><strong>Review gate</strong><span>accept or reject</span></li>
+  <li><strong>Export packet</strong><span>tracked-changes DOCX</span></li>
+</ol>
 
 Passes are independent; run them in whatever order helps. A few interactions:
 
