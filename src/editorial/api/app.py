@@ -1171,14 +1171,21 @@ EXPORT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,160}\.(docx|md|csv)$"
 def download_export(name: str) -> FileResponse:
     if ".." in name or not EXPORT_NAME_RE.match(name):
         raise HTTPException(404, "not found")
-    base = exports_dir().resolve()
-    path = (base / name).resolve()
     media = {
         ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ".md": "text/markdown; charset=utf-8",
         ".csv": "text/csv; charset=utf-8",
     }
-    if path.parent != base or not path.is_file() or path.suffix.lower() not in media:
+    base = exports_dir().resolve()
+    # Resolve by listing the directory: the request value selects an existing
+    # file by name, it never becomes a path component.
+    path = None
+    if base.is_dir():
+        for candidate in base.iterdir():
+            if candidate.name == name and candidate.is_file():
+                path = candidate.resolve()
+                break
+    if path is None or path.parent != base or path.suffix.lower() not in media:
         raise HTTPException(404, "not found")
     return FileResponse(path, filename=path.name, media_type=media[path.suffix.lower()])
 
