@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -423,19 +424,24 @@ def render_facts_csv(store: Store, book_id: str) -> str:
     return buffer.getvalue()
 
 
+def _safe_component(value: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]+", "-", value).strip("-")[:64] or "book"
+
+
 def write_report(store: Store, book_id: str, directory: str | Path, fmt: str) -> Path:
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    safe_id = _safe_component(book_id)
     fmt = fmt.lower()
     if fmt == "docx":
-        return render_docx(store, book_id, directory / f"{book_id}-{stamp}-report.docx")
+        return render_docx(store, book_id, directory / f"{safe_id}-{stamp}-report.docx")
     if fmt == "md":
-        path = directory / f"{book_id}-{stamp}-report.md"
+        path = directory / f"{safe_id}-{stamp}-report.md"
         path.write_text(render_markdown(store, book_id), encoding="utf-8")
         return path
     if fmt == "csv":
-        path = directory / f"{book_id}-{stamp}-facts.csv"
+        path = directory / f"{safe_id}-{stamp}-facts.csv"
         path.write_text(render_facts_csv(store, book_id), encoding="utf-8")
         return path
     raise ValueError("format must be docx, md, or csv")

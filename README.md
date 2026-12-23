@@ -160,6 +160,10 @@ CI runs four jobs: SQLite tests, the PostgreSQL 16 test against a service
 container, a strict MkDocs build, and a Docker Compose smoke test that checks
 health, auth, admin creation, and an authorized API call.
 
+Security: report vulnerabilities privately via
+[SECURITY.md](SECURITY.md) or the repository's **Security → Report a vulnerability**
+form. Do not open a public issue.
+
 Layout: `src/editorial` (package), `tests/`, `docs/`, `scripts/` (samples, fake
 provider, Docker helpers), `Dockerfile`, `docker-compose.yml`, `Makefile`.
 See [Architecture](https://thorrsson.github.io/editorial/architecture/) and the

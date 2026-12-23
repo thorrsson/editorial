@@ -24,7 +24,7 @@ def test_postgres_pipeline(tmp_path):
     doc.save(path)
 
     store = Store(DSN)
-    book_id = f"pg_{time.time_ns()}"
+    book_id = f"pg-{time.time_ns()}"
     book, paragraphs = ingest_docx(store, path, book_id=book_id, style_sheet="British spelling")
 
     assert store.display_name
