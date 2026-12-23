@@ -6,36 +6,126 @@ no frontend build: the review UI is one static HTML file.
 
 ## Repository layout
 
-```
-src/editorial/
-  models.py            Pydantic models: Book, Paragraph, Edit, Run, Job, Entity, Claim, …
-  storage.py           Store: all persistence, one schema, SQLite/PostgreSQL
-  db.py                Database adapter: placeholders, upserts, pools, transactions
-  config.py            provider + database config, env fallback, redaction
-  auth.py              users, token hashes, roles (stored in the database)
-  jobs.py              Job enqueue, worker loop, recovery, dispatch
-  ingest/              DOCX reader, stable IDs, scenes, revision diff
-  edits.py             proposal → span resolution, overlap rejection, re-anchoring
-  pipeline.py          line-edit run, decisions, export, conflict resolution
-  agents/              model-facing prompts/clients per pass + stub editors
-  bible.py             claims ledger, contradictions, carry-forward
-  develop.py           cards → letter → queries, Gate A, checkpoints
-  continuity.py        reports, per-edit guard, flag status
-  reader_fit.py        chapter scores + points
-  facts.py             non-fiction claims ledger and sourcing
-  copyedit.py          deterministic copy rules
-  linting.py           optional local LanguageTool / Vale adapters
-  ai_tells.py          heuristic LLM-style signals
-  export/              tracked-changes DOCX, accept/reject, report packets
-  prompts/             versioned prompt files (read at runtime)
-  api/app.py           FastAPI routes, middleware, static UI
-  api/static/review.html   review gate, bible, reports, settings, users
-  cli.py               `ed`
-scripts/               samples, fake provider, container entrypoint/scripts
-tests/                 pytest suite (SQLite default, optional PostgreSQL test)
-docs/                  this site
-Dockerfile, docker-compose.yml, Makefile, .env.example
-```
+<div class="repo-map">
+  <div class="repo-map__group">
+    <p class="repo-map__path">src/editorial/</p>
+    <dl class="repo-map__list">
+      <div class="repo-map__item">
+        <dt><code>models.py</code></dt>
+        <dd>Pydantic models: Book, Paragraph, Edit, Run, Job, Entity, Claim, …</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>storage.py</code></dt>
+        <dd>Store: all persistence, one schema, SQLite/PostgreSQL</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>db.py</code></dt>
+        <dd>Database adapter: placeholders, upserts, pools, transactions</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>config.py</code></dt>
+        <dd>Provider + database config, env fallback, redaction</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>auth.py</code></dt>
+        <dd>Users, token hashes, roles (stored in the database)</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>jobs.py</code></dt>
+        <dd>Job enqueue, worker loop, recovery, dispatch</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>ingest/</code></dt>
+        <dd>DOCX reader, stable IDs, scenes, revision diff</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>edits.py</code></dt>
+        <dd>Proposal → span resolution, overlap rejection, re-anchoring</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>pipeline.py</code></dt>
+        <dd>Line-edit run, decisions, export, conflict resolution</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>agents/</code></dt>
+        <dd>Model-facing prompts/clients per pass + stub editors</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>bible.py</code></dt>
+        <dd>Claims ledger, contradictions, carry-forward</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>develop.py</code></dt>
+        <dd>Cards → letter → queries, Gate A, checkpoints</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>continuity.py</code></dt>
+        <dd>Reports, per-edit guard, flag status</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>reader_fit.py</code></dt>
+        <dd>Chapter scores + points</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>facts.py</code></dt>
+        <dd>Non-fiction claims ledger and sourcing</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>copyedit.py</code></dt>
+        <dd>Deterministic copy rules</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>linting.py</code></dt>
+        <dd>Optional local LanguageTool / Vale adapters</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>ai_tells.py</code></dt>
+        <dd>Heuristic LLM-style signals</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>export/</code></dt>
+        <dd>Tracked-changes DOCX, accept/reject, report packets</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>prompts/</code></dt>
+        <dd>Versioned prompt files (read at runtime)</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>api/app.py</code></dt>
+        <dd>FastAPI routes, middleware, static UI</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>api/static/review.html</code></dt>
+        <dd>Review gate, bible, reports, settings, users</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>cli.py</code></dt>
+        <dd><code>ed</code></dd>
+      </div>
+    </dl>
+  </div>
+  <div class="repo-map__group">
+    <p class="repo-map__path">repository root</p>
+    <dl class="repo-map__list">
+      <div class="repo-map__item">
+        <dt><code>scripts/</code></dt>
+        <dd>Samples, fake provider, container entrypoint/scripts</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>tests/</code></dt>
+        <dd>Pytest suite (SQLite default, optional PostgreSQL test)</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>docs/</code></dt>
+        <dd>This site</dd>
+      </div>
+      <div class="repo-map__item">
+        <dt><code>Dockerfile, docker-compose.yml, …</code></dt>
+        <dd>Makefile, .env.example</dd>
+      </div>
+    </dl>
+  </div>
+</div>
 
 ## Data model
 

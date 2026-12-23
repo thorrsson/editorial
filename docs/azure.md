@@ -18,13 +18,37 @@ surprise.
 
 ## Suggested topology
 
-```
-Azure Container Apps (or App Service for Containers)
-  └── editorial app   ──▶  Azure Database for PostgreSQL Flexible Server
-        │
-        ├──▶ Key Vault / App Settings   (EDITORIAL_DB, provider key, EDITORIAL_AUTH)
-        └──▶ (missing) Blob Storage for /data  ← uploads, exports, config
-```
+<div class="topology" role="group" aria-label="Topology: Azure Container Apps or App Service for Containers hosts the editorial app, which connects to Azure Database for PostgreSQL Flexible Server, Key Vault or App Settings for EDITORIAL_DB, provider key and EDITORIAL_AUTH, and a still-missing Blob Storage for /data (uploads, exports, config).">
+  <div class="topology__node">
+    <span class="topology__label">Hosting</span>
+    <strong>Azure Container Apps</strong>
+    <span class="topology__meta">or App Service for Containers</span>
+  </div>
+  <div class="topology__link" aria-hidden="true"></div>
+  <div class="topology__node topology__node--app">
+    <span class="topology__label">Runtime</span>
+    <strong>Editorial app</strong>
+    <span class="topology__meta">ed db init · ed serve</span>
+  </div>
+  <div class="topology__link" aria-hidden="true"></div>
+  <div class="topology__deps">
+    <div class="topology__node">
+      <span class="topology__label">Database</span>
+      <strong>PostgreSQL Flexible Server</strong>
+      <span class="topology__meta">Azure Database for PostgreSQL</span>
+    </div>
+    <div class="topology__node">
+      <span class="topology__label">Config &amp; secrets</span>
+      <strong>Key Vault / App Settings</strong>
+      <span class="topology__meta">EDITORIAL_DB, provider key, EDITORIAL_AUTH</span>
+    </div>
+    <div class="topology__node topology__node--missing">
+      <span class="topology__label">To add · file storage</span>
+      <strong>Blob Storage for /data</strong>
+      <span class="topology__meta">uploads, exports, config</span>
+    </div>
+  </div>
+</div>
 
 Set environment variables in the app configuration rather than baking a config
 file into the image:
