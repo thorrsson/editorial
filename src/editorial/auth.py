@@ -23,7 +23,9 @@ ROLE_RANK = {"viewer": 0, "editor": 1, "admin": 2}
 
 
 def _store(store: Store | None = None) -> Store:
-    return store or Store(os.environ.get("EDITORIAL_DB", "editorial.db"))
+    from .config import database_dsn
+
+    return store or Store(database_dsn())
 
 
 def _hash(token: str) -> str:

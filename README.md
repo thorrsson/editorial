@@ -391,24 +391,76 @@ ed facts dispute <claim_id> --note "The source gives 1743."
 
 ## Database
 
-SQLite is the default for a laptop. Point `EDITORIAL_DB` at PostgreSQL for a
-deployment:
+SQLite is the default for a laptop. Point it at PostgreSQL once, in the config
+file — no inline secrets in your shell:
 
 ```bash
-EDITORIAL_DB='postgresql://user:pass@host:5432/editorial?sslmode=require' ed serve
+ed config set --database-url          # prompts; input is hidden
+ed config show                        # shows the redacted URL and its source
+ed serve
 ```
+
+Or run it from the command line without prompting:
+
+```bash
+ed config set --database-url 'postgresql://user:pass@host:5432/editorial?sslmode=require'
+ed config set --database-path ./editorial.db      # back to SQLite
+ed config set --clear-database
+```
+
+Settings live in `~/.editorial/settings.json` with owner-only permissions. The
+database can also come from `EDITORIAL_DB`, and an explicit `--db` wins over
+both. Precedence: `--db` → `EDITORIAL_DB` → config file → `editorial.db`.
 
 - One schema, one store: key columns are indexed; model snapshots live in JSON
   payloads. The adapter handles `?`/`%s`, upserts, and connection pooling.
 - Schema creation is idempotent at startup and recorded in `schema_migrations`.
 - Users, books, runs, jobs, decisions, and checkpoints all live in the database.
-- **Azure:** use PostgreSQL Flexible Server with `sslmode=require`; keep the
-  connection string in Key Vault / App Settings. Users and RBAC move with the
-  database, so multiple app instances share accounts.
+- **Azure:** prefer App Settings / Key Vault for the connection string; the
+  config file is per-instance and should not hold production secrets. Users and
+  RBAC move with the database, so instances share accounts.
 
 **Still local files:** uploaded DOCX files, `source_path`, and exports. For a
 multi-instance Azure deployment those need Blob Storage (and a signed-URL
 download path). That is the next deployment step.
+
+## Docker
+
+For a server, the whole stack — PostgreSQL, the app, and its data volumes — is
+one command:
+
+```bash
+./scripts/docker-up.sh
+./scripts/bootstrap-admin.sh you@example.com
+```
+
+`docker-up.sh` creates `.env` with a random Postgres password if it is missing,
+builds the image, starts `db` and `app`, and waits for `/health`. The app
+entrypoint runs `ed db init` (creates the database if the role can, then the
+schema) before serving. Auth is **required** by default in the container; the
+bootstrap script prints an admin token once.
+
+```bash
+make up          # same as ./scripts/docker-up.sh
+make logs        # follow the app
+make admin EMAIL=you@example.com
+make db-init     # create/verify the database and schema
+make psql        # psql inside the db container
+make down        # stop, keep volumes
+./scripts/docker-down.sh --volumes   # stop and wipe
+```
+
+- `.env` holds Postgres credentials, the app port, auth mode, and optional
+  provider settings. `.env` is gitignored; `.env.example` is the template.
+- Volumes: `pgdata` for PostgreSQL, `appdata` for `/data` (uploads, exports,
+  and persisted provider settings).
+- Provider settings can be set in `.env` or in the UI; `/data/config` is a
+  volume, so UI settings survive container restarts.
+- The image runs as a non-root user and includes only the package, prompts, and
+  static UI.
+- The schema is created at startup and recorded in `schema_migrations`.
+- This compose stack is for a single host. Azure should use managed PostgreSQL
+  plus Blob Storage for `/data` before scaling out.
 
 ## Resuming a run
 
@@ -652,6 +704,9 @@ src/editorial/
   auth.py                   DB-backed users, token hashes, roles
   db.py                     SQLite/PostgreSQL adapter and pool
   jobs.py                   durable job queue + worker
+scripts/entrypoint.sh      wait for DB, init schema, serve
+scripts/docker-up.sh       one-command local stack
+scripts/bootstrap-admin.sh create the first admin token
   bible.py                  claims ledger, contradiction detection, adjudication
   develop.py                cards -> letter -> queries, Gate A
   continuity.py             reports, per-edit guard, flag status
@@ -670,7 +725,7 @@ src/editorial/
   prompts/bible_extract.v1.md  what counts as a durable fact
   api/static/review.html    review gate + story bible UI
   cli.py                    `ed`
-tests/                      161 tests + an optional Postgres test
+tests/                      166 tests + an optional Postgres test
 scripts/make_sample.py      generates the awkward sample manuscript
 scripts/fake_provider.py    OpenAI-compatible stub server for demos/CI
 ```

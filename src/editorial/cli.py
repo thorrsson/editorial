@@ -13,6 +13,7 @@ from . import auth, config
 from .bible import bible_payload, build_bible
 from .continuity import check_continuity, continuity_payload
 from .copyedit import copyedit_book
+from .db import is_postgres
 from .develop import develop_book, dev_payload
 from .facts import facts_payload, extract_facts, update_fact
 from .export.reports import render_docx, render_facts_csv, render_markdown, write_report
@@ -24,7 +25,7 @@ from .storage import Store
 
 
 def _store(args) -> Store:
-    dsn = str(args.db)
+    dsn = str(args.db) if getattr(args, "db", None) else config.database_dsn()
     if not dsn.startswith(("postgres://", "postgresql://")):
         dsn = str(Path(dsn).expanduser())
     return Store(dsn)
@@ -270,11 +271,12 @@ def _default_export_path(book_id: str) -> Path:
 def cmd_serve(args) -> int:
     import uvicorn
 
-    dsn = str(args.db)
+    dsn = str(args.db) if args.db else config.database_dsn()
     if not dsn.startswith(("postgres://", "postgresql://")):
         dsn = str(Path(dsn).expanduser().resolve())
     store = Store(dsn)
-    print(f"database: {store.display_path}", flush=True)
+    print(f"database: {store.display_name}  ({store.display_path})", flush=True)
+    print(f"config:   {config.settings_path()}", flush=True)
     print(f"open:     http://{args.host}:{args.port}/", flush=True)
     os.environ["EDITORIAL_DB"] = dsn
     uvicorn.run("editorial.api.app:app", host=args.host, port=args.port, log_level="info")
@@ -720,6 +722,58 @@ def cmd_copy(args) -> int:
     return 0
 
 
+def cmd_db(args) -> int:
+    dsn = args.dsn or (getattr(args, "db", None) or config.database_dsn())
+    if not is_postgres(dsn):
+        path = Path(dsn).expanduser()
+        store = Store(str(path))
+        print(f"database ready: {store.display_path}")
+        print(f"books: {len(store.list_books())}")
+        return 0
+
+    import time
+    from urllib.parse import urlparse, urlunparse
+
+    import psycopg
+    from psycopg import sql
+
+    parsed = urlparse(dsn)
+    dbname = (parsed.path or "").lstrip("/") or "postgres"
+    maintenance = urlunparse(parsed._replace(path="/postgres"))
+    deadline = time.time() + max(1, args.wait)
+    conn = None
+    while conn is None:
+        try:
+            conn = psycopg.connect(maintenance, autocommit=True, connect_timeout=5)
+        except psycopg.OperationalError as exc:
+            if time.time() >= deadline:
+                print(f"could not reach PostgreSQL: {exc}", file=sys.stderr)
+                return 1
+            time.sleep(1)
+
+    try:
+        exists = conn.execute(
+            "SELECT 1 FROM pg_database WHERE datname=%s", (dbname,)
+        ).fetchone()
+        if not exists:
+            try:
+                conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(dbname)))
+                print(f"created database {dbname}")
+            except psycopg.Error as exc:
+                print(
+                    f"database {dbname!r} does not exist and could not be created: {exc}",
+                    file=sys.stderr,
+                )
+                return 1
+    finally:
+        conn.close()
+
+    store = Store(dsn)
+    print(f"database ready: {store.display_path}")
+    print(f"books: {len(store.list_books())}")
+    return 0
+
+
 def cmd_users(args) -> int:
     if args.action == "add":
         try:
@@ -760,6 +814,12 @@ def _print_config() -> None:
     env_names = [k for k, v in view["env"].items() if v]
     print("env vars: " + (", ".join(env_names) if env_names else "none"))
     print(f"file:     {view['path']}")
+    db = view.get("database") or {}
+    if db:
+        print(
+            f"database: {db.get('name', '-')}  ({db.get('dsn', '-')}) "
+            f"[source: {db.get('source', '-')}]"
+        )
     if view["missing"]:
         print(f"missing:  {', '.join(view['missing'])}")
 
@@ -770,6 +830,11 @@ def cmd_config(args) -> int:
         return 0
 
     if args.action == "set":
+        database_url = args.database_url
+        if database_url == "__PROMPT__":
+            import getpass
+
+            database_url = getpass.getpass("Database URL (input hidden): ")
         config.update_settings(
             base_url=args.base_url,
             model=args.model,
@@ -777,6 +842,9 @@ def cmd_config(args) -> int:
             temperature=args.temperature,
             max_tokens=args.max_tokens,
             clear_api_key=args.clear_key,
+            database_url=database_url,
+            database_path=args.database_path,
+            clear_database=args.clear_database,
         )
         print("saved.")
         _print_config()
@@ -810,7 +878,7 @@ def cmd_config(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ed", description="Editorial fleet (M0)")
-    p.add_argument("--db", default=os.environ.get("EDITORIAL_DB", "editorial.db"))
+    p.add_argument("--db", default=None, help="SQLite path or PostgreSQL URL (overrides config)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     ing = sub.add_parser("ingest", help="ingest a DOCX")
@@ -949,6 +1017,13 @@ def build_parser() -> argparse.ArgumentParser:
     urm.add_argument("--email", required=True)
     usr.set_defaults(func=cmd_users)
 
+    dbp = sub.add_parser("db", help="create the database and schema")
+    dbsub = dbp.add_subparsers(dest="action", required=True)
+    dinit = dbsub.add_parser("init")
+    dinit.add_argument("--dsn", help="override the configured database")
+    dinit.add_argument("--wait", type=int, default=60, help="seconds to wait for PostgreSQL")
+    dbp.set_defaults(func=cmd_db)
+
     cfg = sub.add_parser("config", help="model provider settings")
     csub = cfg.add_subparsers(dest="action", required=True)
     csub.add_parser("show", help="show resolved provider settings")
@@ -958,6 +1033,14 @@ def build_parser() -> argparse.ArgumentParser:
     cset.add_argument("--api-key")
     cset.add_argument("--temperature", type=float)
     cset.add_argument("--max-tokens", type=int)
+    cset.add_argument(
+        "--database-url",
+        nargs="?",
+        const="__PROMPT__",
+        help="PostgreSQL URL; omit the value to be prompted with hidden input",
+    )
+    cset.add_argument("--database-path", help="SQLite file path")
+    cset.add_argument("--clear-database", action="store_true")
     cset.add_argument("--clear-key", action="store_true")
     csub.add_parser("test", help="make a tiny request to the provider")
     cfg.set_defaults(func=cmd_config)

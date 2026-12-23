@@ -17,6 +17,8 @@ import tempfile
 from pathlib import Path
 from typing import Literal
 
+from urllib.parse import urlparse, urlunparse
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from .agents.llm import LLMConfigError, OpenAICompatibleClient
@@ -37,9 +39,15 @@ def settings_path() -> Path:
     return config_dir() / "settings.json"
 
 
+class DatabaseSettings(BaseModel):
+    url: str = ""
+    path: str = ""
+
+
 class ProviderSettings(BaseModel):
     model_config = ConfigDict(validate_assignment=True)
 
+    database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     base_url: str = ""
     model: str = ""
     api_key: str = ""
@@ -80,6 +88,55 @@ class ProviderSettings(BaseModel):
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
+
+
+def redact_dsn(dsn: str) -> str:
+    if not dsn.startswith(("postgres://", "postgresql://")):
+        return dsn
+    parsed = urlparse(dsn)
+    if not parsed.password:
+        return dsn
+    user = parsed.username or ""
+    host = parsed.hostname or ""
+    port = f":{parsed.port}" if parsed.port else ""
+    netloc = f"{user}:***@{host}{port}" if user else f"***@{host}{port}"
+    return urlunparse((parsed.scheme, netloc, parsed.path, parsed.params, parsed.query, parsed.fragment))
+
+
+def database_dsn() -> str:
+    env = os.environ.get("EDITORIAL_DB")
+    if env:
+        return env
+    saved = ProviderSettings.load().database
+    if saved.url.strip():
+        return saved.url.strip()
+    if saved.path.strip():
+        return saved.path.strip()
+    return "editorial.db"
+
+
+def database_source() -> str:
+    if os.environ.get("EDITORIAL_DB"):
+        return "environment"
+    saved = ProviderSettings.load().database
+    if saved.url.strip() or saved.path.strip():
+        return "config"
+    return "default"
+
+
+def database_info() -> dict:
+    dsn = database_dsn()
+    if dsn.startswith(("postgres://", "postgresql://")):
+        parsed = urlparse(dsn)
+        name = (parsed.path or "/").lstrip("/") or "postgres"
+    else:
+        name = Path(dsn).name
+    return {
+        "name": name,
+        "dsn": redact_dsn(dsn),
+        "source": database_source(),
+        "config_path": str(settings_path()),
+    }
 
 
 def _env(name: str, fallback: str) -> str:
@@ -184,6 +241,9 @@ def update_settings(
     temperature: float | None = None,
     max_tokens: int | None = None,
     clear_api_key: bool = False,
+    database_url: str | None = None,
+    database_path: str | None = None,
+    clear_database: bool = False,
 ) -> ProviderSettings:
     """Apply a partial update.
 
@@ -204,6 +264,12 @@ def update_settings(
         settings.temperature = temperature
     if max_tokens is not None:
         settings.max_tokens = max_tokens
+    if clear_database:
+        settings.database = DatabaseSettings()
+    if database_url is not None and database_url.strip():
+        settings.database = DatabaseSettings(url=database_url.strip())
+    if database_path is not None and database_path.strip():
+        settings.database = DatabaseSettings(path=database_path.strip())
     settings.save()
     return settings
 
@@ -219,5 +285,6 @@ def public_settings() -> dict:
         **resolved.masked(),
         "env": env_present,
         "path": str(settings_path()),
+        "database": database_info(),
         "hint": MISSING_HINT if not resolved.ready else "",
     }
