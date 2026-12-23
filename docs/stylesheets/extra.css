@@ -695,12 +695,50 @@ input:focus-visible {
   text-transform: uppercase;
 }
 
+.home-toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-toc__label {
+  margin-right: 0.35rem;
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.md-typeset .home-toc a {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color 125ms, background-color 125ms, color 125ms;
+}
+
+.md-typeset .home-toc a:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
 .home-hero {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   align-items: center;
   gap: 4rem;
-  padding-block: 5rem 4.5rem;
+  padding-block: 4.25rem 4.5rem;
 }
 
 .home-hero__copy .eyebrow {
@@ -831,6 +869,7 @@ input:focus-visible {
 .home-section {
   padding-block: 4rem;
   border-top: 1px solid var(--line);
+  scroll-margin-top: 5rem;
 }
 
 .md-typeset .home-section > h2 {

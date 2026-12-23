@@ -4,6 +4,15 @@ hide:
   - toc
 ---
 
+<nav class="home-toc" aria-label="On this page">
+  <span class="home-toc__label">On this page</span>
+  <a href="#workflow">How it works</a>
+  <a href="#editors">The editors</a>
+  <a href="#trust">Why trust it</a>
+  <a href="#limits">Honest limits</a>
+  <a href="#start">Start here</a>
+</nav>
+
 <div class="home-hero">
   <div class="home-hero__copy">
     <p class="eyebrow">A self-hosted editorial fleet</p>
@@ -24,7 +33,7 @@ hide:
   </aside>
 </div>
 
-<section class="home-section">
+<section class="home-section" id="workflow">
   <p class="eyebrow">From manuscript to decisions</p>
   <h2>One manuscript in. A reviewed editorial packet out.</h2>
   <div class="pipeline" role="group" aria-label="Editorial workflow: a DOCX manuscript is ingested with stable paragraph IDs and scenes; specialist passes for story bible, developmental read, continuity and fact claims feed a human review gate with line edit and copy; outputs are a tracked-changes DOCX, reader fit, AI signals and a report packet.">
@@ -91,7 +100,7 @@ hide:
   </div>
 </section>
 
-<section class="home-section">
+<section class="home-section" id="editors">
   <p class="eyebrow">The editors</p>
   <h2>Specialised passes, one shared review gate.</h2>
   <div class="card-grid card-grid--editors">
@@ -146,7 +155,7 @@ hide:
   </div>
 </section>
 
-<section class="home-section">
+<section class="home-section" id="trust">
   <p class="eyebrow">What makes it trustworthy</p>
   <h2>Nothing changes without a decision.</h2>
   <div class="card-grid card-grid--features">
@@ -178,7 +187,7 @@ hide:
   <p>All passes emit typed records that go through a human gate. Snapshots are <strong>generations</strong>: only a successful run is published, and a failed run leaves the previous one intact.</p>
 </section>
 
-<section class="home-section">
+<section class="home-section" id="limits">
   <p class="eyebrow">Honest limits</p>
   <h2>Clear about what it does not do.</h2>
   <div class="limit-grid">
@@ -201,7 +210,7 @@ hide:
   </div>
 </section>
 
-<section class="home-section">
+<section class="home-section" id="start">
   <p class="eyebrow">Start here</p>
   <h2>Run it locally in five minutes.</h2>
   <div class="start-grid">
