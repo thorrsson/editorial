@@ -1,4 +1,4 @@
-"""`ed` — command line for the M0 loop."""
+"""`ed` — command line for Editorial."""
 
 from __future__ import annotations
 
@@ -877,7 +877,7 @@ def cmd_config(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="ed", description="Editorial fleet (M0)")
+    p = argparse.ArgumentParser(prog="ed", description="Editorial fleet")
     p.add_argument("--db", default=None, help="SQLite path or PostgreSQL URL (overrides config)")
     sub = p.add_subparsers(dest="cmd", required=True)
 

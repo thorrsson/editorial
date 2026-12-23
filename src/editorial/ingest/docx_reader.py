@@ -1,6 +1,6 @@
 """DOCX reading.
 
-Scope for M0: top-level body paragraphs. Tables, text boxes, headers/footers,
+Scope: top-level body paragraphs. Tables, text boxes, headers/footers,
 footnotes and fields are detected and reported, never silently edited.
 
 The reader is intentionally strict: a paragraph is `editable` only if it
@@ -155,7 +155,7 @@ def read_docx(path: str | Path) -> ParsedBook:
 
     if doc.tables:
         book.warnings.append(
-            f"{len(doc.tables)} table(s) were skipped — M0 edits body paragraphs only."
+            f"{len(doc.tables)} table(s) were skipped — only body paragraphs are edited."
         )
     if doc.inline_shapes:
         book.warnings.append(

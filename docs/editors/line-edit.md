@@ -51,7 +51,7 @@ an edited sentence stays italic).
 - After export, the DOCX is verified by simulating "accept all" and comparing
   paragraph text.
 
-### What M0 does not touch
+### What line editing does not touch
 
 Only top-level body paragraphs are editable. Tables, text boxes, fields,
 hyperlinks, footnotes, headers, images, and paragraphs that already contain
