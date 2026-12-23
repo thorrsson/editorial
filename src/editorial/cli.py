@@ -44,16 +44,20 @@ def cmd_ingest(args) -> int:
         raw = Path(args.voice).read_text(encoding="utf-8")
         voice = [s.strip() for s in raw.split("\n\n") if s.strip()]
 
-    book, paragraphs = ingest_docx(
-        store,
-        args.path,
-        book_id=args.book,
-        author=args.author or "",
-        title=args.title,
-        style_sheet=style,
-        voice_samples=voice,
-        audience=args.audience or "",
-    )
+    try:
+        book, paragraphs = ingest_docx(
+            store,
+            args.path,
+            book_id=args.book,
+            author=args.author or "",
+            title=args.title,
+            style_sheet=style,
+            voice_samples=voice,
+            audience=args.audience or "",
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"ingest failed: {exc}", file=sys.stderr)
+        return 2
     chapters = sorted({(p.chapter_seq, p.chapter_title) for p in paragraphs if p.kind == "heading"})
     print(f"ingested {book.id}: {book.word_count:,} words, revision {book.revision}")
     print(f"  chapters detected: {len(chapters)} ({book.chapter_detection})")

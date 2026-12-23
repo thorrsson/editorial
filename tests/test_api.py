@@ -147,3 +147,9 @@ def test_unknown_run_404(client):
     assert client.get("/api/runs/r_nope").status_code == 404
     assert client.get("/api/runs/r_nope/status").status_code == 404
     assert client.get("/api/books/nope").status_code == 404
+
+
+def test_export_download_rejects_traversal_and_unknown_suffix(client):
+    for name in ("..%2Fsecret.docx", "evil.exe", "a..b.docx", "report.pdf", "x.md"):
+        r = client.get(f"/api/exports/{name}")
+        assert r.status_code == 404, name

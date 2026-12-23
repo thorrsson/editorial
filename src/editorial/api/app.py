@@ -418,8 +418,11 @@ async def upload_book(
     if not BOOK_ID_RE.match(bid):
         raise HTTPException(400, "invalid book id")
 
-    uploads_dir().mkdir(parents=True, exist_ok=True)
-    dest = uploads_dir() / f"{bid}.docx"
+    base = uploads_dir().resolve()
+    base.mkdir(parents=True, exist_ok=True)
+    dest = (base / f"{bid}.docx").resolve()
+    if dest.parent != base:
+        raise HTTPException(400, "invalid book id")
     dest.write_bytes(await file.read())
 
     try:
@@ -806,6 +809,8 @@ def start_copy(book_id: str, body: CopyIn) -> dict:
 
 @app.post("/api/books/{book_id}/report")
 def export_report(book_id: str, body: ReportIn) -> dict:
+    if not BOOK_ID_RE.match(book_id):
+        raise HTTPException(400, "invalid book id")
     store = get_store()
     if store.get_book(book_id) is None:
         raise HTTPException(404, "unknown book")
@@ -1026,16 +1031,21 @@ def accept_all(run_id: str, body: AcceptAllIn) -> dict:
 
 @app.post("/api/books/{book_id}/export")
 def export(book_id: str, body: ExportIn) -> dict:
+    if not BOOK_ID_RE.match(book_id):
+        raise HTTPException(400, "invalid book id")
     store = get_store()
     book = store.get_book(book_id)
     if book is None:
         raise HTTPException(404, "unknown book")
 
-    exports_dir().mkdir(parents=True, exist_ok=True)
+    base = exports_dir().resolve()
+    base.mkdir(parents=True, exist_ok=True)
     from datetime import datetime
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = exports_dir() / f"{book_id}-{stamp}-tracked.docx"
+    out = (base / f"{slugify(book_id)}-{stamp}-tracked.docx").resolve()
+    if out.parent != base:
+        raise HTTPException(400, "invalid export path")
     try:
         report, clean = export_book(store, book_id, out, author=body.author)
     except ValueError as exc:
@@ -1154,18 +1164,23 @@ def list_exports(book_id: str) -> dict:
     return {"exports": items}
 
 
+EXPORT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,160}\.(docx|md|csv)$")
+
+
 @app.get("/api/exports/{name}")
 def download_export(name: str) -> FileResponse:
-    safe = Path(name).name
-    path = exports_dir() / safe
+    if ".." in name or not EXPORT_NAME_RE.match(name):
+        raise HTTPException(404, "not found")
+    base = exports_dir().resolve()
+    path = (base / name).resolve()
     media = {
         ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ".md": "text/markdown; charset=utf-8",
         ".csv": "text/csv; charset=utf-8",
     }
-    if not path.exists() or path.suffix.lower() not in media:
+    if path.parent != base or not path.is_file() or path.suffix.lower() not in media:
         raise HTTPException(404, "not found")
-    return FileResponse(path, filename=safe, media_type=media[path.suffix.lower()])
+    return FileResponse(path, filename=path.name, media_type=media[path.suffix.lower()])
 
 
 @app.exception_handler(Exception)

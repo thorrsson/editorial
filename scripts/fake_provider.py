@@ -19,14 +19,27 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from editorial.agents.line_edit import IDEMPOTENT_RULES
 
-TARGET_RE = re.compile(
-    r'<paragraph id="(p_[^"]+)"><!\[CDATA\[(.*?)\]\]></paragraph>', re.DOTALL
-)
+TARGET_OPEN_RE = re.compile(r'<paragraph id="(p_[^"]+)"><!\[CDATA\[')
+TARGET_CLOSE = "]]></paragraph>"
+
+
+def _target_paragraphs(user_message: str):
+    """Yield (paragraph_id, text) without a backtracking regex."""
+    pos = 0
+    while True:
+        match = TARGET_OPEN_RE.search(user_message, pos)
+        if match is None:
+            return
+        end = user_message.find(TARGET_CLOSE, match.end())
+        if end < 0:
+            return
+        yield match.group(1), user_message[match.end() : end]
+        pos = end + len(TARGET_CLOSE)
 
 
 def build_reply(user_message: str) -> dict:
     edits: list[dict] = []
-    for paragraph_id, text in TARGET_RE.findall(user_message):
+    for paragraph_id, text in _target_paragraphs(user_message):
         for find, replace, category, rationale in IDEMPOTENT_RULES:
             if find == replace or text.count(find) != 1:
                 continue
