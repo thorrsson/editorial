@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 
 WORKDIR /app
 COPY pyproject.toml README.md ./
@@ -8,7 +8,7 @@ RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/venv/bin/pip install --no-cache-dir .
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 RUN useradd --create-home --uid 10001 editorial
 COPY --from=build /opt/venv /opt/venv
